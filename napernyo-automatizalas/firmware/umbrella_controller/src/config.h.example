@@ -1,0 +1,75 @@
+#pragma once
+
+// =============================================================================
+// Node B – Napernyo vezerlo konfiguracio
+// Masold ezt a fajlt `config.h` neven, es toltsd ki a sajat adataiddal!
+// =============================================================================
+
+// --- Wi-Fi beallitasok ---
+#define WIFI_SSID               "OTTHONI_WIFI_NEVE"
+#define WIFI_PASSWORD           "OTTHONI_WIFI_JELSZO"
+#define DEVICE_HOSTNAME         "napernyo"          // Elerheto: http://napernyo.local
+#define OTA_PASSWORD            "ota_jelszo_123"
+#define PROTOCOL_TOKEN          "napernyo2026"      // Egyezzen a szelmero config.h-javal!
+
+// --- Telegram ertesitesek (hagyd uresen, ha nem hasznalod) ---
+#define TELEGRAM_BOT_TOKEN      ""                  // pl. "123456789:AAH..."
+#define TELEGRAM_CHAT_ID        ""                  // pl. "987654321"
+
+// --- Helymeghatarozas es idozona a naplemente-szamitashoz (Magyarorszag) ---
+#define SITE_LATITUDE           47.4979f            // Szelessegi fok (pl. Budapest)
+#define SITE_LONGITUDE          19.0402f            // Hosszusagi fok
+#define POSIX_TZ                "CET-1CEST,M3.5.0,M10.5.0/3"
+#define NTP_SERVER_1            "pool.ntp.org"
+#define NTP_SERVER_2            "hu.pool.ntp.org"
+
+// --- GPIO labkiosztas (megegyezik docs/WIRING.md-vel!) ---
+#define PIN_MOTOR_RPWM          25                  // BTS7960 RPWM (Nyitas)
+#define PIN_MOTOR_LPWM          26                  // BTS7960 LPWM (Zaras)
+#define PIN_MOTOR_EN            27                  // BTS7960 R_EN + L_EN (10k pull-down GND-re!)
+
+#define PIN_I2C_SDA             21                  // INA226 SDA
+#define PIN_I2C_SCL             22                  // INA226 SCL
+
+#define PIN_ENDSTOP_OPEN        32                  // A3144 Hall vegallas (Nyitva, aktiv LOW)
+#define PIN_ENDSTOP_CLOSE       33                  // A3144 Hall vegallas (Zarva, aktiv LOW)
+
+#define PIN_ENC_A               18                  // Tengely enkoder Hall A
+#define PIN_ENC_B               19                  // Tengely enkoder Hall B (opcionalis)
+
+#define PIN_BTN_OPEN            16                  // IP65 fizikai Nyitas gomb (aktiv LOW)
+#define PIN_BTN_CLOSE           17                  // IP65 fizikai Zaras gomb (aktiv LOW)
+#define PIN_BTN_STOP            4                   // IP65 fizikai Stop gomb (aktiv LOW)
+
+#define PIN_BUZZER              13                  // 5V figyelmezteto csipogo (tranzisztoron at)
+#define PIN_STATUS_LED          14                  // Allapotjelzo LED
+
+// --- Motor es arammeres hardver beallitasai ---
+#define MOTOR_INVERT_DIR        false               // true, ha nyitas/zaras forditva forog
+#define PWM_FREQ_HZ             20000               // 20 kHz (hallhatatlan, nem sipol a motor)
+#define PWM_MAX_DUTY            255                 // Teljes sebesseg (0..255)
+#define PWM_SLOW_DUTY           130                 // Lassitott sebesseg vegallas elott (soft-stop)
+#define SOFT_START_MS           1500UL              // Lagyinditas rampaja (ms)
+#define PRE_CLOSE_BEEP_MS       3000UL              // Figyelmezteto sipolas automata zaras elott
+
+// INA226 beallitasok:
+// 20A / 75mV kulso sont = 0.00375 Ohm! (Ha 5 mOhm sontot hasznalsz: 0.005f)
+#define INA226_I2C_ADDR         0x40
+#define INA226_SHUNT_OHM        0.00375f
+#define INA226_MAX_AMPS         20.0f
+
+// Indulasi aramlokes kimaszkolasa (ms) es tularam lekapcsolasi ido (ms)
+#define INRUSH_BLANKING_MS      500UL
+#define OVERCURRENT_TRIP_MS     300UL
+#define RELIEF_BACKOFF_MS       350UL               // Elakadas utani rovid tehermentesites
+#define ENCODER_STALL_MS        3000UL              // Ha ennyi ideig nincs enkoder impulzus -> elakadas
+
+// --- Alapertelmezett beallitasok (webes feluleten is modosithato, NVS-be mentve) ---
+#define DEFAULT_WIND_AVG_KMH    25.0f               // Tartos szel zaras kuszob (km/h)
+#define DEFAULT_WIND_GUST_KMH   35.0f               // Szellokes zaras kuszob (km/h)
+#define DEFAULT_COOLDOWN_MIN    15                  // Zaras utani biztonsagi tiltas (perc)
+#define DEFAULT_OFFLINE_SEC     240                 // Szelmero offline fail-safe (4 perc)
+#define DEFAULT_CURRENT_LIMIT_A 12.0f               // Tularam lekapcsolasi kuszob (A)
+#define DEFAULT_MAX_RUN_SEC     130                 // Max motor futasido (mp)
+#define DEFAULT_TOTAL_TICKS     270                 // 45 ford. x 6 magnes = 270 impulzus
+#define DEFAULT_SUNSET_OFFSET   15                  // Naplemente + 15 perc esti zaras

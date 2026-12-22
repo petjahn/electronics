@@ -1,0 +1,37 @@
+#pragma once
+
+// =============================================================================
+// Node A – Tavoli szelmero konfiguracio
+// Masold ezt a fajlt `config.h` neven, es toltsd ki a sajat adataiddal!
+// =============================================================================
+
+// --- Wi-Fi beallitasok ---
+#define WIFI_SSID           "OTTHONI_WIFI_NEVE"
+#define WIFI_PASSWORD       "OTTHONI_WIFI_JELSZO"
+#define DEVICE_HOSTNAME     "szelmero"          // Elerheto: http://szelmero.local
+#define OTA_PASSWORD        "ota_jelszo_123"    // Wi-Fi firmware frissiteshez
+
+// --- UDP kapcsolat a napernyohoz ---
+// Hagyd "255.255.255.255"-on az automatikus helyi halozati mukodeshez,
+// vagy add meg a napernyo fix IP cimet (pl. "192.168.1.50").
+#define TARGET_UMBRELLA_IP  "255.255.255.255"
+#define PROTOCOL_TOKEN      "napernyo2026"      // Egyezzen a napernyo config.h-javal!
+
+// --- Hardver labak ---
+#define ANEMOMETER_PIN      4                   // A3144 Hall / NPN impulzus bemenet
+#ifdef BOARD_ESP32C3
+  #define LED_PIN           8                   // ESP32-C3 SuperMini beepitett LED
+#else
+  #define LED_PIN           2                   // ESP32 DevKit beepitett LED
+#endif
+
+// --- Anemometer kalibracio ---
+// DIY 3D nyomtatott anemometer (cad/diy_anemometer.scad, R=65mm, 2 magnes):
+//   PULSES_PER_REV = 2.0f
+//   WIND_KMH_PER_RPS = 4.14f  (1 fordulat/mp ~ 1.15 m/s ~ 4.14 km/h)
+//
+// Kesz gyari impulzusos anemometer eseten nezd meg az adatlapjat
+// (pl. gyakori: 1 impulzus/mp = 2.4 km/h -> PULSES_PER_REV=1.0f, WIND_KMH_PER_RPS=2.4f).
+#define PULSES_PER_REV      2.0f
+#define WIND_KMH_PER_RPS    4.14f
+#define MIN_PULSE_US        3000UL              // Zajszures (3 ms -> max ~333 Hz)
