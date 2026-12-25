@@ -1,5 +1,6 @@
 // =============================================================================
 // Oszlopra szerelheto, fem-megerositett, gyorsan oldhato motortarto (Node B)
+// Bambu Lab X1C / FDM-re optimalizalva: MINDEN ELEM TAMASZ NELKUL NYOMTATHATO!
 // =============================================================================
 // Kialakitas:
 //   - 10-25 Nm reakcionyomatek miatt 2 db rozsdamentes U-bilincs / csobilincs
@@ -7,6 +8,7 @@
 //   - A motor egy gyorsan kiemelheto bolcson (motor_cradle) ul: 2 db M6
 //     szarnyascsavar meglazitasaval + a tengely stiftjenek kihuzasaval <15 mp
 //     alatt leveheto a teljes motorblokk, es visszateheto a kezi tekerokar!
+//   - Nyomtatas (ASA / PETG): 4-5 fal, 40-50% gyroid, 0 tamasz!
 // =============================================================================
 
 include <params.scad>
@@ -33,32 +35,46 @@ module pole_cutout(h = 200) {
     }
 }
 
-// 1. Oszlopra bilincselt alap-nyereg (fixen az oszlopon marad szezon kozben)
+// 1. Oszlopra bilincselt alap-nyereg (allo helyzetben nyomtatva -> 0 tamasz!)
 module pole_saddle() {
+    ear_h = CLAMP_BAND_WIDTH + 8;
     difference() {
         union() {
             // Fo nyeregtest
             translate([0, SADDLE_THICK/2, 0])
                 cube([SADDLE_W, SADDLE_THICK, SADDLE_H], center = true);
 
-            // Felso/also kiszelesites a bilincs-vezeteshez
+            // Felso/also bilincs-fulek 45 fokos also megtamasztassal (tamaszmentes!)
             for (z = [-CLAMP_SPACING/2, CLAMP_SPACING/2]) {
-                translate([0, 6, z])
-                    cube([SADDLE_W + 14, 14, CLAMP_BAND_WIDTH + 8], center = true);
+                hull() {
+                    translate([0, 7, z])
+                        cube([SADDLE_W + 14, 14, ear_h], center = true);
+                    translate([0, 7, z - ear_h/2 - 7])
+                        cube([SADDLE_W, 14, 1], center = true);
+                }
             }
         }
 
         // Oszlop kontur kivagasa
         pole_cutout(SADDLE_H + 20);
 
-        // Kozepes atmeno nyilas a napernyo tekerotengelyenek (hogy kezi modban is szabad legyen!)
-        rotate([90, 0, 0])
-            cylinder(d = max(METAL_INSERT_OD + 16, 44), h = 100, center = true);
+        // Kozepes atmeno nyilas a napernyo tekerotengelyenek (45 fokos csepp-tetovel a tiszta nyomtatashoz)
+        hull() {
+            rotate([90, 0, 0])
+                cylinder(d = max(METAL_INSERT_OD + 16, 44), h = 100, center = true);
+            translate([0, 0, max(METAL_INSERT_OD + 16, 44) * 0.35])
+                rotate([90, 0, 0])
+                    cylinder(d = 12, h = 100, center = true);
+        }
 
-        // 2 db bilincs-horony az oszlophoz valo rogziteshez
+        // 2 db bilincs-horony az oszlophoz valo rogziteshez (45 fokos felso letoresekkel)
         for (z = [-CLAMP_SPACING/2, CLAMP_SPACING/2]) {
-            translate([0, SADDLE_THICK - CLAMP_BAND_DEPTH/2 + 0.5, z])
-                cube([SADDLE_W + 20, CLAMP_BAND_DEPTH + 1, CLAMP_BAND_WIDTH + TOL], center = true);
+            hull() {
+                translate([0, SADDLE_THICK - CLAMP_BAND_DEPTH/2 + 0.5, z])
+                    cube([SADDLE_W + 24, CLAMP_BAND_DEPTH + 1, CLAMP_BAND_WIDTH + TOL], center = true);
+                translate([0, SADDLE_THICK + 0.5, z + (CLAMP_BAND_WIDTH + TOL)/2 + CLAMP_BAND_DEPTH])
+                    cube([SADDLE_W + 24, 1, 1], center = true);
+            }
         }
 
         // 2 db fuggoleges horony a 20x3 mm-es fem merevito laposvasnak
@@ -73,16 +89,19 @@ module pole_saddle() {
                 translate([x, SADDLE_THICK/2, z])
                     rotate([90, 0, 0])
                         cylinder(d = 6.4, h = SADDLE_THICK + 10, center = true);
-                // M6 hatlapu anyafeszek (hatso oldal)
+                // M6 hatlapu anyafeszek (hatso oldal, csucs felfele a 30 fokos tetohoz!)
                 translate([x, 5, z])
-                    rotate([90, 0, 0])
+                    rotate([90, 30, 0])
                         cylinder(d = 11.6, h = 6, center = true, $fn = 6);
             }
         }
     }
 }
 
-// 2. Gyorsan leveheto motorbolcso (szarnyascsavarral nyitott kulcslyuk-hornyokkal!)
+// 2. Gyorsan leveheto motorbolcso
+//    FONTOS: Allo helyzetben (z fuggolegesen!) nyomtasd!
+//    Igy mind a hatso, mind az elso fal es a 2 oldalfal fuggolegesen no fel
+//    az asztalrol -> 0 athidalas, 0 tamasz, es maximalis csavarasi szilardsag!
 module motor_cradle() {
     standoff_len = MOTOR_OFFSET_Z - CRADLE_THICK;
 
@@ -92,7 +111,7 @@ module motor_cradle() {
             translate([0, CRADLE_THICK/2, 0])
                 cube([CRADLE_PLATE_W, CRADLE_THICK, CRADLE_PLATE_H], center = true);
 
-            // 2 oldalso merevito borda (nyomatekot adja at a motorbol a nyeregbe)
+            // 2 oldalso merevito fal (nyomatekot adja at a motorbol a nyeregbe)
             for (x = [-CRADLE_PLATE_W/2 + 5, CRADLE_PLATE_W/2 - 5]) {
                 translate([x, MOTOR_OFFSET_Z/2, 0])
                     cube([10, MOTOR_OFFSET_Z, CRADLE_PLATE_H], center = true);
@@ -103,13 +122,18 @@ module motor_cradle() {
                 cube([CRADLE_PLATE_W, CRADLE_THICK, CRADLE_PLATE_H], center = true);
         }
 
-        // Belso ureg a tengelykapcsolonak es az enkoder tarcsanak
+        // Belso ureg a tengelykapcsolonak es az enkoder tarcsanak (alul-felul nyitott!)
         translate([0, MOTOR_OFFSET_Z/2, 0])
             cube([CRADLE_PLATE_W - 22, max(standoff_len - 2, 10), CRADLE_PLATE_H + 4], center = true);
 
-        // Hatso atmeno furat a tengelynek
-        rotate([90, 0, 0])
-            cylinder(d = max(METAL_INSERT_OD + 14, 42), h = 30, center = true);
+        // Hatso atmeno furat a tengelynek (csepp-tetovel)
+        hull() {
+            rotate([90, 0, 0])
+                cylinder(d = max(METAL_INSERT_OD + 14, 42), h = 30, center = true);
+            translate([0, 0, max(METAL_INSERT_OD + 14, 42) * 0.35])
+                rotate([90, 0, 0])
+                    cylinder(d = 12, h = 30, center = true);
+        }
 
         // Motor kozpontosito vall kivagasa az elso lapon
         translate([0, MOTOR_OFFSET_Z, 0])
@@ -138,52 +162,59 @@ module motor_cradle() {
             }
         }
 
-        // Oldalso ablak a gyorsstift (R-csapszeg) kenyelmes kihuzasahoz
+        // Oldalso 45 fokos gyemant/rombusz ablak a gyorsstift (R-csapszeg) kihuzasahoz (0 tamasz!)
         translate([0, MOTOR_OFFSET_Z/2, 0])
-            rotate([0, 90, 0])
-                cylinder(d = 26, h = CRADLE_PLATE_W + 10, center = true);
+            rotate([45, 0, 0])
+                cube([CRADLE_PLATE_W + 10, 22, 22], center = true);
     }
 }
 
-// 3. Eso- es napvedo sapka a motorblokk fole (felcsusztathato)
+// 3. Eso- es napvedo sapka a motorblokk fole
+//    A teto sikja sikban fekszik a targyasztalon fejjel lefele nyomtatva -> 0 tamasz!
 module rain_hood() {
     hood_w = CRADLE_PLATE_W + 16;
     hood_d = MOTOR_OFFSET_Z + 85;
     wall = 3.0;
+    hood_h = 46;
+
     difference() {
         union() {
-            // Ferde teto az eso elvezetesere
-            translate([0, hood_d/2 - 2, 10])
-                rotate([-8, 0, 0])
-                    cube([hood_w, hood_d, wall], center = true);
-            // Oldalfalak
+            // Sik teto (nyomtataskor ez fekszik teljesen sikban az asztalon!)
+            translate([0, hood_d/2, -wall/2])
+                cube([hood_w, hood_d, wall], center = true);
+            // 2 oldalfal (felfele no ki az asztalrol nyomtataskor)
             for (x = [-hood_w/2 + wall/2, hood_w/2 - wall/2]) {
-                translate([x, hood_d/2 - 2, -14])
-                    cube([wall, hood_d, 48], center = true);
+                translate([x, hood_d/2, -hood_h/2])
+                    cube([wall, hood_d, hood_h], center = true);
             }
             // Hatfal
-            translate([0, wall/2 - 2, -14])
-                cube([hood_w, wall, 48], center = true);
+            translate([0, wall/2, -hood_h/2])
+                cube([hood_w, wall, hood_h], center = true);
         }
         // Hatso rogzitofuratok (felso 2 db M6 csavarra csatlakozik)
         for (x = [-WINGNUT_X, WINGNUT_X]) {
-            translate([x, 0, -20])
+            translate([x, wall/2, -22])
                 rotate([90, 0, 0])
-                    cylinder(d = 6.6, h = 20, center = true);
+                    cylinder(d = 6.6, h = 16, center = true);
         }
     }
 }
 
-// --- Render valaszto ---
+// --- Render valaszto (MINDEN alkatresz pontosan z = 0-n fekszik, 0 tamasz!) ---
 if (render_part == "pole_saddle") {
-    pole_saddle();
+    translate([0, 0, SADDLE_H/2])
+        pole_saddle();
 } else if (render_part == "motor_cradle") {
-    rotate([-90, 0, 0]) motor_cradle();
+    // Allo helyzetben z = 0-n -> 0 athidalas, 0 tamasz!
+    translate([0, 0, CRADLE_PLATE_H/2])
+        motor_cradle();
 } else if (render_part == "rain_hood") {
-    rotate([180, 0, 0]) rain_hood();
+    // Fejjel lefele, sik teto pontosan z = 0-n -> 0 tamasz!
+    rotate([180, 0, 0])
+        rain_hood();
 } else {
-    // Osszeallitasi nezet
+    // Osszeallitasi nezet (a rain_hood itt enyhen eloredontve is szerelheto)
     color("SlateGray") pole_saddle();
     color("SteelBlue") translate([0, SADDLE_THICK, 0]) motor_cradle();
-    color("LightGray", 0.7) translate([0, SADDLE_THICK, CRADLE_PLATE_H/2 + 8]) rain_hood();
+    color("LightGray", 0.7) translate([0, SADDLE_THICK - 2, CRADLE_PLATE_H/2 + 10]) rain_hood();
 }
