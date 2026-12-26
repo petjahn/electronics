@@ -48,6 +48,7 @@ flowchart LR
 
 ## Könyvtárszerkezet
 
+- **[`docs/ASSEMBLY_GUIDE.md`](./docs/ASSEMBLY_GUIDE.md) – Lépésről lépésre összeszerelési útmutató (kezdőknek is):** mérések, 3D nyomtatási lista, alaptechnikák, az egyes részegységek (szélmérő, vezérlődoboz, mechanika) összerakása, majd a teljes rendszer felszerelése és hibaelhárítása.
 - [`docs/BOM.md`](./docs/BOM.md) – Részletes alkatrészlista (DIY 3D + fém megerősítés + elektronika + költségbecslés).
 - [`docs/WIRING.md`](./docs/WIRING.md) – Komplett bekötési rajz, ESP32 lábkiosztás, táp- és túlfeszültség-védelem, IP67 téli bontócsatlakozók.
 - [`docs/CALIBRATION_AND_SAFETY.md`](./docs/CALIBRATION_AND_SAFETY.md) – Beüzemelés, asztali teszt, áramkorlát- és szélmérő-kalibráció, Telegram bot beállítása.

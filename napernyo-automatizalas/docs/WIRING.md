@@ -13,8 +13,7 @@ Minden lábkiosztás pontosan megegyezik a `firmware/` könyvtárban lévő kód
                                                                        |
                     +---- [TVS SMBJ28CA + 1000uF/50V + 100nF] ---------+
                     |                                                  |
-                    +---> [BTS7960 B+ / B-] ---> M+ ---> [INA226 Sönt] ---> [24V Motor +]
-                    |                       ---> M- ----------------------> [24V Motor -]
+                    +---> [INA226 Sönt (V+ -> V-)] ---> [BTS7960 B+ / B-] ---> M+ / M- ---> [24V Motor]
                     |
                     +---> [24V->5V Buck (min. 36V bemenetű)] ---> 5V (VIN) ESP32
                                                              ---> 5V BTS7960 VCC
