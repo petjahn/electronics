@@ -1,0 +1,102 @@
+{
+  "siteTitle": "petjahn / electronics",
+  "siteSubtitle": "Elektronikai és 3D nyomtatott DIY projektek dokumentációja",
+  "githubRepo": "petjahn/electronics",
+  "githubBranch": "main",
+  "projects": [
+    {
+      "id": "napernyo-automatizalas",
+      "title": "6×6 m-es napernyő automatizálása",
+      "shortTitle": "Napernyő automatizálás",
+      "subtitle": "ESP32 + 24V csigahajtóműves hajtás + vezeték nélküli DIY 3D szélmérő",
+      "summary": "Nagy méretű (36 m²), középoszlopos napernyő motoros nyitása és zárása telefonos webes felülettel, fizikai IP65 gombokkal, Wi-Fi-s szélérzékelővel, automatikus naplemente-zárással, Telegram értesítésekkel és 15 másodperces kézi visszaállítással.",
+      "status": "Kész dokumentáció",
+      "difficulty": "Kezdő–középhaladó",
+      "budget": "35–55 ezer Ft",
+      "buildTime": "2 hétvége",
+      "heroImage": "./site/assets/napernyo-hero.jpg",
+      "repoPath": "napernyo-automatizalas",
+      "tags": ["ESP32", "3D nyomtatás (ASA/PETG)", "24V DC motor", "Hall szenzorok", "Wi-Fi / PWA", "OpenSCAD"],
+      "highlights": [
+        { "label": "Ernyőfelület", "value": "6×6 m (36 m²)" },
+        { "label": "Hajtás", "value": "24V · 20–35 Nm" },
+        { "label": "Védelem", "value": "3× (Hall + Enkóder + INA226)" },
+        { "label": "Kézi visszaállás", "value": "< 15 másodperc" }
+      ],
+      "docs": [
+        {
+          "slug": "overview",
+          "title": "Áttekintés és rendszerfelépítés",
+          "shortTitle": "Áttekintés",
+          "description": "A rendszer architektúrája, fő funkciók és az első 4 mérés a 3D nyomtatás előtt.",
+          "type": "markdown",
+          "file": "napernyo-automatizalas/README.md",
+          "readingTime": "4 perc",
+          "featuredDiagrams": []
+        },
+        {
+          "slug": "assembly",
+          "title": "Összeszerelési útmutató lépésről lépésre",
+          "shortTitle": "Összeszerelés (Tutorial)",
+          "description": "Kezdőknek is követhető, 7 fázisú építési útmutató az egyes részegységektől a kész rendszerig.",
+          "type": "markdown",
+          "file": "napernyo-automatizalas/docs/ASSEMBLY_GUIDE.md",
+          "readingTime": "18 perc",
+          "featuredDiagrams": ["hall-polarity", "anemometer-section", "coupler-mount"]
+        },
+        {
+          "slug": "diagrams",
+          "title": "Interaktív műszaki ábrák",
+          "shortTitle": "Műszaki ábrák",
+          "description": "Vektoros bekötési rajzok, kattintható ESP32 lábkiosztás, Hall-polaritás és mechanikai metszetábrák.",
+          "type": "diagrams",
+          "readingTime": "Vizuális nézet",
+          "diagramIds": ["power-chain", "esp32-pinout", "hall-polarity", "anemometer-section", "coupler-mount"]
+        },
+        {
+          "slug": "bom",
+          "title": "Alkatrészlista (BOM) és költségbecslés",
+          "shortTitle": "Alkatrészlista (BOM)",
+          "description": "Minden szükséges elektronikai, 3D nyomtatott és barkácsbolti fém elem pontos specifikációval.",
+          "type": "markdown",
+          "file": "napernyo-automatizalas/docs/BOM.md",
+          "readingTime": "6 perc",
+          "featuredDiagrams": []
+        },
+        {
+          "slug": "wiring",
+          "title": "Bekötési rajz és lábkiosztás",
+          "shortTitle": "Bekötés és lábkiosztás",
+          "description": "24V táp- és túlfeszültség-védelem, INA226 high-side mérés, GPIO táblázat és IP67 téli csatlakozók.",
+          "type": "markdown",
+          "file": "napernyo-automatizalas/docs/WIRING.md",
+          "readingTime": "7 perc",
+          "featuredDiagrams": ["power-chain", "esp32-pinout", "hall-polarity"]
+        },
+        {
+          "slug": "calibration",
+          "title": "Beüzemelés, kalibráció és biztonság",
+          "shortTitle": "Kalibráció és biztonság",
+          "description": "Telegram Bot, asztali főpróba, áramkorlát- és szélmérő-kalibrálás, ajánlott szélküszöbök, téliesítés.",
+          "type": "markdown",
+          "file": "napernyo-automatizalas/docs/CALIBRATION_AND_SAFETY.md",
+          "readingTime": "8 perc",
+          "featuredDiagrams": ["anemometer-section"]
+        }
+      ],
+      "cadFiles": [
+        { "name": "params.scad", "path": "napernyo-automatizalas/cad/params.scad", "desc": "Központi paraméterfájl (oszlop, tengely, motor, doboz méretei)" },
+        { "name": "pole_motor_mount.scad", "path": "napernyo-automatizalas/cad/pole_motor_mount.scad", "desc": "Fém-megerősített oszlopnyereg, gyorsan oldható motorbölcső és esővédő" },
+        { "name": "coupler_and_encoder.scad", "path": "napernyo-automatizalas/cad/coupler_and_encoder.scad", "desc": "Gyorsstiftes tengelykapcsoló-ház és 6 mágneses Hall enkóder-tárcsa" },
+        { "name": "endstop_clips.scad", "path": "napernyo-automatizalas/cad/endstop_clips.scad", "desc": "Vízálló A3144 végállás-tartók és csúszka mágnesklipsz" },
+        { "name": "electronics_tray.scad", "path": "napernyo-automatizalas/cad/electronics_tray.scad", "desc": "Kivehető belső szerelőlap 150×110 mm-es IP65 kötődobozhoz" },
+        { "name": "diy_anemometer.scad", "path": "napernyo-automatizalas/cad/diy_anemometer.scad", "desc": "100% támaszmentesen nyomtatható 3-kanalas, 2×608 csapágyas szélmérő" }
+      ],
+      "firmwarePaths": [
+        { "name": "Node A – Szélmérő firmware", "path": "napernyo-automatizalas/firmware/wind_sensor" },
+        { "name": "Node B – Napernyő vezérlő + Web UI", "path": "napernyo-automatizalas/firmware/umbrella_controller" },
+        { "name": "Közös UDP protokoll (protocol.h)", "path": "napernyo-automatizalas/firmware/common/protocol.h" }
+      ]
+    }
+  ]
+}
