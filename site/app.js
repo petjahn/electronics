@@ -303,8 +303,9 @@
   function renderDiagramCard(diagramId) {
     const diag = window.ELECTRONICS_DIAGRAMS && window.ELECTRONICS_DIAGRAMS[diagramId];
     if (!diag) return "";
+    const group = diag.group || "all";
     return `
-      <section class="diagram-card" id="diagram-${diag.id}">
+      <section class="diagram-card" id="diagram-${diag.id}" data-diagram-group="${escapeHtml(group)}">
         <div class="diagram-card-head">
           <h3>${escapeHtml(diag.title)}</h3>
           <span class="diagram-cat">${escapeHtml(diag.category)}</span>
@@ -320,33 +321,38 @@
   function wireInteractiveDiagrams(container) {
     const pinoutWrappers = container.querySelectorAll("[data-interactive-pinout]");
     const pinData = window.ELECTRONICS_DIAGRAMS && window.ELECTRONICS_DIAGRAMS["esp32-pinout"]?.pins;
-    if (!pinData) return;
 
-    pinoutWrappers.forEach((wrap) => {
-      const tagEl = wrap.querySelector(".pin-inspector-tag");
-      const textEl = wrap.querySelector(".pin-inspector-text");
-      const items = wrap.querySelectorAll(".pin-item");
+    if (pinData) {
+      pinoutWrappers.forEach((wrap) => {
+        const tagEl = wrap.querySelector(".pin-inspector-tag");
+        const textEl = wrap.querySelector(".pin-inspector-text");
+        const items = wrap.querySelectorAll(".pin-item");
 
-      function selectPin(el) {
-        const idx = Number(el.getAttribute("data-pin-idx"));
-        const p = pinData[idx];
-        if (!p) return;
-        items.forEach((i) => i.classList.remove("selected"));
-        el.classList.add("selected");
-        tagEl.textContent = `${p.gpio} · ${p.label}`;
-        textEl.textContent = p.detail;
-      }
+        function selectPin(el) {
+          const idx = Number(el.getAttribute("data-pin-idx"));
+          const p = pinData[idx];
+          if (!p) return;
+          items.forEach((i) => i.classList.remove("selected"));
+          el.classList.add("selected");
+          tagEl.textContent = `${p.gpio} · ${p.label}`;
+          textEl.textContent = p.detail;
+        }
 
-      items.forEach((el) => {
-        el.addEventListener("click", () => selectPin(el));
-        el.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            selectPin(el);
-          }
+        items.forEach((el) => {
+          el.addEventListener("click", () => selectPin(el));
+          el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectPin(el);
+            }
+          });
         });
       });
-    });
+    }
+
+    if (typeof window.initAllInteractiveDiagrams === "function") {
+      window.initAllInteractiveDiagrams(container);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -693,11 +699,28 @@
       mountEl.innerHTML = `
         <div class="prose" style="max-width:none">
           <h1>${escapeHtml(docItem.title)}</h1>
-          <p style="max-width:70ch;color:var(--muted)">${escapeHtml(docItem.description)}</p>
+          <p style="max-width:72ch;color:var(--muted)">${escapeHtml(docItem.description)}</p>
+          <div class="diagram-filter-bar" role="tablist" aria-label="Ábrák szűrése kategória szerint">
+            <button type="button" class="step-pill active" data-diag-filter="all">Összes ábra (${ids.length})</button>
+            <button type="button" class="step-pill" data-diag-filter="beginner">Kezdőknek &amp; Működés</button>
+            <button type="button" class="step-pill" data-diag-filter="electronics">Elektronika &amp; Bekötés</button>
+            <button type="button" class="step-pill" data-diag-filter="mechanics">Mechanika &amp; 3D</button>
+          </div>
           <div class="diagrams-stack">${cardsHtml}</div>
         </div>
       `;
       wireInteractiveDiagrams(mountEl);
+
+      mountEl.querySelectorAll("[data-diag-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const grp = btn.getAttribute("data-diag-filter");
+          mountEl.querySelectorAll("[data-diag-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+          mountEl.querySelectorAll(".diagram-card").forEach((card) => {
+            const cgrp = card.getAttribute("data-diagram-group");
+            card.style.display = grp === "all" || cgrp === grp ? "" : "none";
+          });
+        });
+      });
 
       const tocItems = ids
         .map((id) => window.ELECTRONICS_DIAGRAMS[id])

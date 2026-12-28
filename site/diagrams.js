@@ -4,149 +4,170 @@
 // Minden ábra CSS változókat használ, így világos és sötét témában is éles,
 // harmonikus és nagyítható.
 
-window.ELECTRONICS_DIAGRAMS = {
+window.ELECTRONICS_DIAGRAMS = Object.assign(window.ELECTRONICS_DIAGRAMS || {}, {
   "power-chain": {
     id: "power-chain",
+    group: "electronics",
+    interactive: true,
     title: "24 V tápellátási lánc, védelem és INA226 high-side árammérés",
-    category: "Elektronika · Node B",
-    caption: "Az INA226 sönt a 20 A-es biztosíték és a BTS7960 B+ közé kerül (high-side), így mindkét motorirányban pozitív áramot mér, és a 24 V-os ágat SMBJ28CA TVS dióda + 1000 µF kondenzátor védi az induktív tüskéktől.",
+    category: "Interaktív · Kattints a szakaszokra a működéshez!",
+    caption: "Kattints a fenti gombokra, hogy külön-külön lásd a 24 V-os főágat, a túlfeszültség-védelmet, az INA226 árammérést és az 5 V / 3,3 V elektronikát — hétköznapi magyarázattal!",
+    stages: {
+      all: {
+        tag: "Teljes kép",
+        text: "A rendszer két világot választ el: felül fut az erős 24 V (1,5 mm² vastag vezeték, motor), alul a finom 5 V / 3,3 V elektronika (ESP32 és szenzorok). A kettő csak egyetlen közös csillagpontos GND WAGO-ban találkozik!"
+      },
+      supply: {
+        tag: "1. 24V főág + 20A bizt.",
+        text: "Hasonlat: mint a fővízcső és a főelzáró. A 24 V IP67 tápról az SP16 gyorscsatlakozón át azonnal a 20 A-es biztosítékba megy az áram — ha bármi zárlatos lesz, a filléres biztosíték olvad ki, nem a vezeték vagy a táp!"
+      },
+      protect: {
+        tag: "2. Túlfeszültség-védelem",
+        text: "Hasonlat: biztonsági nyomásszelepek. Amikor a nagy 24 V-os motor hirtelen megáll, feszültségtüskét lök vissza a vezetékbe. Az SMBJ28CA TVS dióda levágja ezt a tüskét, az 1000 µF kondenzátor pedig puffereli az indulási áramlökést."
+      },
+      measure: {
+        tag: "3. INA226 high-side mérés",
+        text: "Hasonlat: vízóra a cső elején. Mivel a külső 20A/75mV sönt a BTS7960 ELŐTT (high-side) van, nyitáskor és záráskor is mindig pozitív áramot mér! Ha elakad a napernyő, megugrik az áram, és az ESP32 0,3 mp alatt leállítja a motort."
+      },
+      logic: {
+        tag: "4. 5V / 3,3V + Csillag-GND",
+        text: "A 24V → 5V Buck (előtte multiméterrel pontosan 5,00 V-ra tekerve!) táplálja az ESP32-t és a csipogót. Az ESP32 belső 3,3 V-ja ad tápot az INA226-nak és a Hall-szenzoroknak. Minden GND egyetlen WAGO pontba fusson be!"
+      }
+    },
     render() {
       return `
-        <svg viewBox="0 0 960 404" class="tech-svg" role="img" aria-label="24V tápellátási és védelmi bekötési rajz">
-          <defs>
-            <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-power)"/>
-            </marker>
-            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-logic)"/>
-            </marker>
-            <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)"/>
-            </marker>
-          </defs>
+        <div class="pwr-root" data-sim="power-chain">
+          <div class="step-pills-bar">
+            <button type="button" class="step-pill active" data-pwr-stage="all">Teljes séma</button>
+            <button type="button" class="step-pill" data-pwr-stage="supply">1. 24V főág &amp; biztosíték</button>
+            <button type="button" class="step-pill" data-pwr-stage="protect">2. Tüskevédelem (TVS)</button>
+            <button type="button" class="step-pill" data-pwr-stage="measure">3. INA226 + Motor</button>
+            <button type="button" class="step-pill" data-pwr-stage="logic">4. 5V/3,3V &amp; Csillag-GND</button>
+          </div>
 
-          <!-- Zone backgrounds -->
-          <rect x="14" y="14" width="932" height="186" rx="12" fill="var(--diag-zone-power)" stroke="var(--border)" stroke-dasharray="5 4"/>
-          <text x="28" y="36" class="svg-zone-label" fill="var(--diag-power)">NAGYÁRAMÚ 24 V DC ÁG (1,5 mm² rézvezeték)</text>
+          <svg viewBox="0 0 960 404" class="tech-svg" role="img" aria-label="24V tápellátási és védelmi bekötési rajz">
+            <defs>
+              <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-power)"/>
+              </marker>
+              <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-logic)"/>
+              </marker>
+              <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)"/>
+              </marker>
+            </defs>
 
-          <rect x="14" y="216" width="932" height="174" rx="12" fill="var(--diag-zone-logic)" stroke="var(--border)" stroke-dasharray="5 4"/>
-          <text x="28" y="238" class="svg-zone-label" fill="var(--diag-logic)">5 V / 3,3 V LOGIKAI ÉS SZENZOR ÁG (csillagpontos közös GND)</text>
+            <!-- Zone backgrounds -->
+            <rect x="14" y="14" width="932" height="186" rx="12" fill="var(--diag-zone-power)" stroke="var(--border)" stroke-dasharray="5 4"/>
+            <text x="28" y="36" class="svg-zone-label" style="fill:var(--diag-power)">NAGYÁRAMÚ 24 V DC ÁG (1,5 mm² rézvezeték)</text>
 
-          <!-- 230V -> 24V PSU -->
-          <g class="svg-block">
-            <rect x="28" y="58" width="134" height="78" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
-            <text x="95" y="83" text-anchor="middle" class="svg-title">24V IP67 Táp</text>
-            <text x="95" y="102" text-anchor="middle" class="svg-sub">10–15 A (240–360W)</text>
-            <text x="95" y="121" text-anchor="middle" class="svg-mono">230V AC + FI-relé</text>
-          </g>
+            <rect x="14" y="216" width="932" height="174" rx="12" fill="var(--diag-zone-logic)" stroke="var(--border)" stroke-dasharray="5 4"/>
+            <text x="28" y="238" class="svg-zone-label" style="fill:var(--diag-logic)">5 V / 3,3 V LOGIKAI ÉS SZENZOR ÁG (csillagpontos közös GND)</text>
 
-          <!-- IP67 connector -->
-          <line x1="162" y1="92" x2="196" y2="92" stroke="var(--diag-power)" stroke-width="2.5" marker-end="url(#arr-red)"/>
-          <g class="svg-block">
-            <rect x="198" y="68" width="80" height="48" rx="6" fill="var(--surface-alt)" stroke="var(--diag-power)" stroke-width="1.5"/>
-            <text x="238" y="89" text-anchor="middle" class="svg-mono-bold">SP16 IP67</text>
-            <text x="238" y="106" text-anchor="middle" class="svg-sub">2p · 15A</text>
-          </g>
+            <!-- GROUP: supply -->
+            <g data-pwr-group="supply">
+              <rect x="28" y="58" width="134" height="78" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+              <text x="95" y="83" text-anchor="middle" class="svg-title">24V IP67 Táp</text>
+              <text x="95" y="102" text-anchor="middle" class="svg-sub">10–15 A (240–360W)</text>
+              <text x="95" y="121" text-anchor="middle" class="svg-mono">230V AC + FI-relé</text>
 
-          <!-- 20A Fuse -->
-          <line x1="278" y1="92" x2="306" y2="92" stroke="var(--diag-power)" stroke-width="2.5" marker-end="url(#arr-red)"/>
-          <g class="svg-block">
-            <rect x="308" y="68" width="86" height="48" rx="6" fill="var(--surface)" stroke="var(--diag-power)" stroke-width="2"/>
-            <text x="351" y="89" text-anchor="middle" class="svg-mono-bold" fill="var(--diag-power)">20A FUSE</text>
-            <text x="351" y="106" text-anchor="middle" class="svg-sub">Késes bizt.</text>
-          </g>
+              <line x1="162" y1="92" x2="196" y2="92" stroke="var(--diag-power)" stroke-width="2.5" marker-end="url(#arr-red)"/>
+              <rect x="198" y="68" width="80" height="48" rx="6" fill="var(--surface-alt)" stroke="var(--diag-power)" stroke-width="1.5"/>
+              <text x="238" y="89" text-anchor="middle" class="svg-mono-bold">SP16 IP67</text>
+              <text x="238" y="106" text-anchor="middle" class="svg-sub">2p · 15A</text>
 
-          <!-- Junction node after fuse -->
-          <line x1="394" y1="92" x2="438" y2="92" stroke="var(--diag-power)" stroke-width="2.5"/>
-          <circle cx="438" cy="92" r="5" fill="var(--diag-power)"/>
-          <text x="438" y="76" text-anchor="middle" class="svg-mono-bold" fill="var(--diag-power)">+24V</text>
+              <line x1="278" y1="92" x2="306" y2="92" stroke="var(--diag-power)" stroke-width="2.5" marker-end="url(#arr-red)"/>
+              <rect x="308" y="68" width="86" height="48" rx="6" fill="var(--surface)" stroke="var(--diag-power)" stroke-width="2"/>
+              <text x="351" y="89" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-power)">20A FUSE</text>
+              <text x="351" y="106" text-anchor="middle" class="svg-sub">Késes bizt.</text>
 
-          <!-- Protection drop-down -->
-          <line x1="438" y1="97" x2="438" y2="132" stroke="var(--diag-power)" stroke-width="2"/>
-          <rect x="334" y="132" width="208" height="54" rx="7" fill="var(--surface)" stroke="var(--diag-warn)" stroke-width="1.5"/>
-          <text x="438" y="154" text-anchor="middle" class="svg-mono-bold">SMBJ28CA TVS dióda</text>
-          <text x="438" y="173" text-anchor="middle" class="svg-sub">+ 1000 µF/50V + 100 nF → GND</text>
+              <line x1="394" y1="92" x2="438" y2="92" stroke="var(--diag-power)" stroke-width="2.5"/>
+              <circle cx="438" cy="92" r="5" fill="var(--diag-power)"/>
+              <text x="438" y="76" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-power)">+24V</text>
+            </g>
 
-          <!-- INA226 Shunt High-Side -->
-          <line x1="443" y1="92" x2="494" y2="92" stroke="var(--diag-power)" stroke-width="2.5" marker-end="url(#arr-red)"/>
-          <g class="svg-block">
-            <rect x="496" y="58" width="144" height="66" rx="8" fill="var(--surface)" stroke="var(--diag-safe)" stroke-width="2"/>
-            <text x="568" y="80" text-anchor="middle" class="svg-title">INA226 Sönt</text>
-            <text x="568" y="98" text-anchor="middle" class="svg-mono">20A / 75mV (3,75mΩ)</text>
-            <text x="568" y="114" text-anchor="middle" class="svg-sub">V+ (bal) · V- (jobb)</text>
-          </g>
+            <!-- GROUP: protect -->
+            <g data-pwr-group="protect">
+              <line x1="438" y1="97" x2="438" y2="132" stroke="var(--diag-power)" stroke-width="2"/>
+              <rect x="334" y="132" width="208" height="54" rx="7" fill="var(--surface)" stroke="var(--diag-warn)" stroke-width="1.8"/>
+              <text x="438" y="154" text-anchor="middle" class="svg-mono-bold">SMBJ28CA TVS dióda</text>
+              <text x="438" y="173" text-anchor="middle" class="svg-sub">+ 1000 µF/50V + 100 nF → GND</text>
+            </g>
 
-          <!-- BTS7960 -->
-          <line x1="640" y1="92" x2="672" y2="92" stroke="var(--diag-power)" stroke-width="2.5" marker-end="url(#arr-red)"/>
-          <g class="svg-block">
-            <rect x="674" y="56" width="128" height="72" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
-            <text x="738" y="80" text-anchor="middle" class="svg-title">BTS7960</text>
-            <text x="738" y="98" text-anchor="middle" class="svg-sub">43A H-híd vezérlő</text>
-            <text x="738" y="116" text-anchor="middle" class="svg-mono">B+ · B- · M+ · M-</text>
-          </g>
+            <!-- GROUP: measure -->
+            <g data-pwr-group="measure">
+              <line x1="443" y1="92" x2="494" y2="92" stroke="var(--diag-power)" stroke-width="2.5" marker-end="url(#arr-red)"/>
+              <rect x="496" y="58" width="144" height="66" rx="8" fill="var(--surface)" stroke="var(--diag-safe)" stroke-width="2"/>
+              <text x="568" y="80" text-anchor="middle" class="svg-title">INA226 Sönt</text>
+              <text x="568" y="98" text-anchor="middle" class="svg-mono">20A / 75mV (3,75mΩ)</text>
+              <text x="568" y="114" text-anchor="middle" class="svg-sub">V+ (bal) · V- (jobb)</text>
 
-          <!-- 24V Motor -->
-          <line x1="802" y1="92" x2="830" y2="92" stroke="var(--diag-power)" stroke-width="2.5" marker-end="url(#arr-red)"/>
-          <g class="svg-block">
-            <rect x="832" y="56" width="98" height="72" rx="8" fill="var(--surface)" stroke="var(--diag-power)" stroke-width="1.8"/>
-            <text x="881" y="81" text-anchor="middle" class="svg-title">24V Motor</text>
-            <text x="881" y="99" text-anchor="middle" class="svg-sub">80–120 W</text>
-            <text x="881" y="116" text-anchor="middle" class="svg-mono">sodrott pár</text>
-          </g>
+              <line x1="640" y1="92" x2="672" y2="92" stroke="var(--diag-power)" stroke-width="2.5" marker-end="url(#arr-red)"/>
+              <rect x="674" y="56" width="128" height="72" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+              <text x="738" y="80" text-anchor="middle" class="svg-title">BTS7960</text>
+              <text x="738" y="98" text-anchor="middle" class="svg-sub">43A H-híd vezérlő</text>
+              <text x="738" y="116" text-anchor="middle" class="svg-mono">B+ · B- · M+ · M-</text>
 
-          <!-- Feed down to Buck -->
-          <path d="M 438 92 L 438 118 L 252 118 L 252 268" fill="none" stroke="var(--diag-power)" stroke-width="2" stroke-dasharray="6 3" marker-end="url(#arr-red)"/>
+              <line x1="802" y1="92" x2="830" y2="92" stroke="var(--diag-power)" stroke-width="2.5" marker-end="url(#arr-red)"/>
+              <rect x="832" y="56" width="98" height="72" rx="8" fill="var(--surface)" stroke="var(--diag-power)" stroke-width="1.8"/>
+              <text x="881" y="81" text-anchor="middle" class="svg-title">24V Motor</text>
+              <text x="881" y="99" text-anchor="middle" class="svg-sub">80–120 W</text>
+              <text x="881" y="116" text-anchor="middle" class="svg-mono">sodrott pár</text>
 
-          <!-- 24V->5V Buck -->
-          <g class="svg-block">
-            <rect x="160" y="270" width="188" height="76" rx="8" fill="var(--surface)" stroke="var(--diag-warn)" stroke-width="1.8"/>
-            <text x="254" y="294" text-anchor="middle" class="svg-title">24V → 5V Buck</text>
-            <text x="254" y="313" text-anchor="middle" class="svg-sub">min. 36V bemenetű (2–3A)</text>
-            <text x="254" y="333" text-anchor="middle" class="svg-mono-bold" fill="var(--diag-warn)">MÉRD LE: 5,00 V!</text>
-          </g>
+              <path d="M 568 124 L 568 242 L 494 242 L 494 262" fill="none" stroke="var(--diag-safe)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ink)"/>
+              <text x="582" y="238" class="svg-mono" style="fill:var(--diag-safe)">I2C (SDA/SCL) + 3,3V</text>
+            </g>
 
-          <!-- 5V rail to ESP32 -->
-          <line x1="348" y1="308" x2="404" y2="308" stroke="var(--diag-logic)" stroke-width="2.2" marker-end="url(#arr-blue)"/>
-          <text x="376" y="298" text-anchor="middle" class="svg-mono-bold" fill="var(--diag-logic)">5V</text>
+            <!-- GROUP: logic -->
+            <g data-pwr-group="logic">
+              <path d="M 438 92 L 438 118 L 252 118 L 252 268" fill="none" stroke="var(--diag-power)" stroke-width="2" stroke-dasharray="6 3" marker-end="url(#arr-red)"/>
 
-          <g class="svg-block">
-            <rect x="406" y="264" width="176" height="90" rx="8" fill="var(--surface)" stroke="var(--diag-logic)" stroke-width="2"/>
-            <text x="494" y="289" text-anchor="middle" class="svg-title">ESP32 DevKit V1</text>
-            <text x="494" y="308" text-anchor="middle" class="svg-sub">5V → VIN · Belső 3,3V LDO</text>
-            <text x="494" y="326" text-anchor="middle" class="svg-mono">RPWM/LPWM · EN (10k↓)</text>
-            <text x="494" y="343" text-anchor="middle" class="svg-mono">I2C · Hall · Gombok</text>
-          </g>
+              <rect x="160" y="270" width="188" height="76" rx="8" fill="var(--surface)" stroke="var(--diag-warn)" stroke-width="1.8"/>
+              <text x="254" y="294" text-anchor="middle" class="svg-title">24V → 5V Buck</text>
+              <text x="254" y="313" text-anchor="middle" class="svg-sub">min. 36V bemenetű (2–3A)</text>
+              <text x="254" y="333" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-warn)">MÉRD LE: 5,00 V!</text>
 
-          <!-- 3.3V sensors & I2C -->
-          <line x1="582" y1="308" x2="642" y2="308" stroke="var(--diag-safe)" stroke-width="2" marker-end="url(#arr-ink)"/>
-          <text x="612" y="298" text-anchor="middle" class="svg-mono-bold" fill="var(--diag-safe)">3,3V</text>
+              <line x1="348" y1="308" x2="404" y2="308" stroke="var(--diag-logic)" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+              <text x="376" y="298" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-logic)">5V</text>
 
-          <g class="svg-block">
-            <rect x="644" y="264" width="286" height="90" rx="8" fill="var(--surface)" stroke="var(--diag-safe)" stroke-width="1.5"/>
-            <text x="787" y="289" text-anchor="middle" class="svg-title">3,3 V szenzorok + 5 V csipogó</text>
-            <text x="787" y="309" text-anchor="middle" class="svg-sub">• 2× A3144 végállás + Enkóder (4,7k↑ + 100nF)</text>
-            <text x="787" y="327" text-anchor="middle" class="svg-sub">• INA226 I2C (SDA 21 / SCL 22 · max 3,3V!)</text>
-            <text x="787" y="345" text-anchor="middle" class="svg-sub">• 5V piezo csipogó (BC547/2N2222 tranzisztor)</text>
-          </g>
+              <rect x="406" y="264" width="176" height="90" rx="8" fill="var(--surface)" stroke="var(--diag-logic)" stroke-width="2"/>
+              <text x="494" y="289" text-anchor="middle" class="svg-title">ESP32 DevKit V1</text>
+              <text x="494" y="308" text-anchor="middle" class="svg-sub">5V → VIN · Belső 3,3V LDO</text>
+              <text x="494" y="326" text-anchor="middle" class="svg-mono">RPWM/LPWM · EN (10k↓)</text>
+              <text x="494" y="343" text-anchor="middle" class="svg-mono">I2C · Hall · Gombok</text>
 
-          <!-- I2C sense line from shunt to ESP32 -->
-          <path d="M 568 124 L 568 242 L 494 242 L 494 262" fill="none" stroke="var(--diag-safe)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ink)"/>
-          <text x="582" y="238" class="svg-mono" fill="var(--diag-safe)">I2C (SDA/SCL) + 3,3V</text>
+              <line x1="582" y1="308" x2="642" y2="308" stroke="var(--diag-safe)" stroke-width="2" marker-end="url(#arr-ink)"/>
+              <text x="612" y="298" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-safe)">3,3V</text>
 
-          <!-- Star Ground badge -->
-          <rect x="28" y="274" width="112" height="68" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
-          <text x="84" y="299" text-anchor="middle" class="svg-mono-bold">CSILLAG GND</text>
-          <text x="84" y="317" text-anchor="middle" class="svg-sub">WAGO 221-415</text>
-          <text x="84" y="333" text-anchor="middle" class="svg-sub">24V− · 5V− · ESP</text>
-        </svg>
+              <rect x="644" y="264" width="286" height="90" rx="8" fill="var(--surface)" stroke="var(--diag-safe)" stroke-width="1.5"/>
+              <text x="787" y="289" text-anchor="middle" class="svg-title">3,3 V szenzorok + 5 V csipogó</text>
+              <text x="787" y="309" text-anchor="middle" class="svg-sub">• 2× A3144 végállás + Enkóder (4,7k↑ + 100nF)</text>
+              <text x="787" y="327" text-anchor="middle" class="svg-sub">• INA226 I2C (SDA 21 / SCL 22 · max 3,3V!)</text>
+              <text x="787" y="345" text-anchor="middle" class="svg-sub">• 5V piezo csipogó (BC547/2N2222 tranzisztor)</text>
+
+              <rect x="28" y="274" width="112" height="68" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+              <text x="84" y="299" text-anchor="middle" class="svg-mono-bold">CSILLAG GND</text>
+              <text x="84" y="317" text-anchor="middle" class="svg-sub">WAGO 221-415</text>
+              <text x="84" y="333" text-anchor="middle" class="svg-sub">24V− · 5V− · ESP</text>
+            </g>
+          </svg>
+
+          <div class="pin-inspector" aria-live="polite">
+            <span class="pin-inspector-tag" data-pwr-tag>Teljes kép</span>
+            <p class="pin-inspector-text" data-pwr-desc></p>
+          </div>
+        </div>
       `;
     }
   },
 
   "esp32-pinout": {
     id: "esp32-pinout",
+    group: "electronics",
+    interactive: true,
     title: "ESP32 DevKit V1 (Node B) interaktív lábkiosztás",
-    category: "Lábkiosztás · Kattints egy lábra",
+    category: "Interaktív · Kattints bármelyik színes lábra!",
     caption: "A strapping lábak (GPIO 0, 2, 12, 15) szándékosan üresen maradtak a stabil indulásért. Kattints bármelyik színes lábra a pontos bekötés és külső alkatrész megtekintéséhez!",
     pins: [
       { side: "left", row: 1, gpio: "3V3", role: "power", label: "3,3 V táp kimenet", detail: "INA226 VCC, A3144 Hall szenzorok VCC, és a 4,7–10 kΩ felhúzó ellenállások tápja." },
@@ -237,88 +258,113 @@ window.ELECTRONICS_DIAGRAMS = {
 
   "hall-polarity": {
     id: "hall-polarity",
-    title: "A3144 Hall-szenzor lábkiosztás és mágnes-polaritás teszt",
-    category: "Kezdő alaptechnika · Szélmérő, Végállás, Enkóder",
-    caption: "Az A3144 unipoláris kapcsoló: csak akkor kapcsol LOW-ra (~0,1 V), ha a mágnes déli pólusa a szenzor feliratos, ferde sarkú lapos oldala elé kerül. Ragasztás ELŐTT mindig teszteld és jelöld filccel!",
+    group: "beginner",
+    interactive: true,
+    title: "A3144 Hall-szenzor és mágnes-polaritás tesztlabor",
+    category: "Interaktív · Húzd közelebb a mágnest és fordítsd meg!",
+    caption: "Az A3144 unipoláris kapcsoló: csak akkor kapcsol LOW-ra (~0,08 V), ha a mágnes déli (S) pólusa a szenzor feliratos, ferde sarkú lapos oldala elé kerül ≤ 8 mm-re. Próbáld ki itt, mielőtt bármit beragasztasz!",
     render() {
       return `
-        <svg viewBox="0 0 880 304" class="tech-svg" role="img" aria-label="A3144 Hall szenzor lábkiosztás és mágnes polaritás ábra">
-          <!-- Left panel: A3144 Front View -->
-          <rect x="18" y="18" width="405" height="268" rx="12" fill="var(--surface-alt)" stroke="var(--border)"/>
-          <text x="36" y="44" class="svg-title">1. A3144 lábkiosztás (feliratos oldal feléd néz)</text>
+        <div class="hall-root" data-sim="hall-lab">
+          <div class="sim-controls-bar">
+            <div class="sim-slider-group">
+              <label for="hall-dist-range">
+                <span>Mágnes távolsága a szenzortól:</span>
+                <strong class="sim-val-badge" data-hall-dist-txt>4 mm</strong>
+              </label>
+              <input id="hall-dist-range" type="range" min="2" max="24" value="4" step="1" data-hall-dist>
+              <div class="sim-scale-marks">
+                <span style="color:var(--diag-safe)">2–8 mm (kapcsolási zóna)</span>
+                <span>15 mm</span>
+                <span>24 mm (túl messze)</span>
+              </div>
+            </div>
+            <div class="sim-btn-cluster">
+              <button type="button" class="sim-btn sim-btn-open" data-hall-flip>Mágnes megfordítása (most: S → jó)</button>
+            </div>
+          </div>
 
-          <!-- TO-92 beveled package (high-contrast dark slate in both themes) -->
-          <polygon points="146,82 264,82 280,100 280,158 130,158 130,100" fill="#23211e" stroke="var(--border-strong)" stroke-width="1.8"/>
-          <text x="205" y="117" text-anchor="middle" class="svg-mono-bold svg-on-accent">A3144</text>
-          <text x="205" y="137" text-anchor="middle" class="svg-sub svg-on-accent" style="opacity:0.86">lapos, feliratos oldal</text>
+          <svg viewBox="0 0 880 308" class="tech-svg" role="img" aria-label="Interaktív A3144 Hall szenzor lábkiosztás és mágnes polaritás labor">
+            <!-- Left panel: A3144 Front View -->
+            <rect x="18" y="18" width="405" height="272" rx="12" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="36" y="44" class="svg-title">1. A3144 lábkiosztás (feliratos oldal feléd néz)</text>
 
-          <!-- 3 Legs -->
-          <line x1="162" y1="158" x2="162" y2="215" stroke="var(--diag-power)" stroke-width="4" stroke-linecap="round"/>
-          <line x1="205" y1="158" x2="205" y2="215" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
-          <line x1="248" y1="158" x2="248" y2="215" stroke="var(--diag-logic)" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="146,82 264,82 280,100 280,158 130,158 130,100" fill="#23211e" stroke="var(--border-strong)" stroke-width="1.8"/>
+            <text x="205" y="117" text-anchor="middle" class="svg-mono-bold svg-on-accent">A3144</text>
+            <text x="205" y="137" text-anchor="middle" class="svg-sub svg-on-accent" style="opacity:0.86">lapos, feliratos oldal</text>
 
-          <!-- Leg labels -->
-          <circle cx="162" cy="230" r="11" fill="var(--diag-power)"/>
-          <text x="162" y="234" text-anchor="middle" class="svg-mono-bold svg-on-accent">1</text>
-          <text x="162" y="256" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-power)">VCC</text>
-          <text x="162" y="272" text-anchor="middle" class="svg-sub">3,3 V</text>
+            <line x1="162" y1="158" x2="162" y2="215" stroke="var(--diag-power)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="205" y1="158" x2="205" y2="215" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="248" y1="158" x2="248" y2="215" stroke="var(--diag-logic)" stroke-width="4" stroke-linecap="round"/>
 
-          <circle cx="205" cy="230" r="11" fill="var(--ink)"/>
-          <text x="205" y="234" text-anchor="middle" class="svg-mono-bold svg-on-dark">2</text>
-          <text x="205" y="256" text-anchor="middle" class="svg-mono-bold">GND</text>
-          <text x="205" y="272" text-anchor="middle" class="svg-sub">Föld</text>
+            <circle cx="162" cy="230" r="11" fill="var(--diag-power)"/>
+            <text x="162" y="234" text-anchor="middle" class="svg-mono-bold svg-on-accent">1</text>
+            <text x="162" y="256" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-power)">VCC</text>
+            <text x="162" y="272" text-anchor="middle" class="svg-sub">3,3 V</text>
 
-          <circle cx="248" cy="230" r="11" fill="var(--diag-logic)"/>
-          <text x="248" y="234" text-anchor="middle" class="svg-mono-bold svg-on-accent">3</text>
-          <text x="248" y="256" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-logic)">OUT</text>
-          <text x="248" y="272" text-anchor="middle" class="svg-sub">GPIO</text>
+            <circle cx="205" cy="230" r="11" fill="var(--ink)"/>
+            <text x="205" y="234" text-anchor="middle" class="svg-mono-bold svg-on-dark">2</text>
+            <text x="205" y="256" text-anchor="middle" class="svg-mono-bold">GND</text>
+            <text x="205" y="272" text-anchor="middle" class="svg-sub">Föld</text>
 
-          <!-- Pull-up resistor hint -->
-          <path d="M 248 190 L 340 190 L 340 146" fill="none" stroke="var(--diag-logic)" stroke-width="1.6"/>
-          <rect x="312" y="102" width="56" height="44" rx="6" fill="var(--surface)" stroke="var(--diag-logic)" stroke-width="1.5"/>
-          <text x="340" y="121" text-anchor="middle" class="svg-mono-bold">4,7 kΩ</text>
-          <text x="340" y="137" text-anchor="middle" class="svg-sub">pull-up</text>
-          <line x1="340" y1="102" x2="340" y2="74" stroke="var(--diag-power)" stroke-width="1.8"/>
-          <text x="340" y="68" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-power)">+3,3V</text>
+            <circle cx="248" cy="230" r="11" fill="var(--diag-logic)"/>
+            <text x="248" y="234" text-anchor="middle" class="svg-mono-bold svg-on-accent">3</text>
+            <text x="248" y="256" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-logic)">OUT</text>
+            <text x="248" y="272" text-anchor="middle" class="svg-sub">GPIO</text>
 
-          <!-- Right panel: Side view magnet test -->
-          <rect x="444" y="18" width="418" height="268" rx="12" fill="var(--surface-alt)" stroke="var(--border)"/>
-          <text x="462" y="44" class="svg-title">2. Mágnes-irány és légrés (oldalnézet)</text>
+            <path d="M 248 190 L 340 190 L 340 146" fill="none" stroke="var(--diag-logic)" stroke-width="1.6"/>
+            <rect x="312" y="102" width="56" height="44" rx="6" fill="var(--surface)" stroke="var(--diag-logic)" stroke-width="1.5"/>
+            <text x="340" y="121" text-anchor="middle" class="svg-mono-bold">4,7 kΩ</text>
+            <text x="340" y="137" text-anchor="middle" class="svg-sub">pull-up</text>
+            <line x1="340" y1="102" x2="340" y2="74" stroke="var(--diag-power)" stroke-width="1.8"/>
+            <text x="340" y="68" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-power)">+3,3V</text>
 
-          <!-- Sensor side profile -->
-          <rect x="524" y="104" width="28" height="72" rx="4" fill="#23211e" stroke="var(--border-strong)" stroke-width="1.4"/>
-          <line x1="552" y1="106" x2="552" y2="174" stroke="var(--diag-warn)" stroke-width="4"/>
-          <text x="538" y="92" text-anchor="middle" class="svg-mono-bold">A3144</text>
-          <text x="538" y="196" text-anchor="middle" class="svg-sub">feliratos oldal →</text>
+            <!-- Right panel: Interactive Magnet Lab -->
+            <rect x="444" y="18" width="418" height="272" rx="12" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="462" y="44" class="svg-title">2. Élő mágnes-teszt (oldalnézet)</text>
 
-          <!-- Air gap indicator -->
-          <line x1="558" y1="140" x2="626" y2="140" stroke="var(--diag-safe)" stroke-width="2" stroke-dasharray="4 3"/>
-          <text x="592" y="128" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-safe)">2–8 mm</text>
-          <text x="592" y="158" text-anchor="middle" class="svg-sub">légrés</text>
+            <!-- Sensor side profile -->
+            <rect x="524" y="96" width="28" height="72" rx="4" fill="#23211e" stroke="var(--border-strong)" stroke-width="1.4"/>
+            <line x1="552" y1="98" x2="552" y2="166" stroke="var(--diag-warn)" stroke-width="4"/>
+            <text x="538" y="84" text-anchor="middle" class="svg-mono-bold">A3144</text>
+            <text x="538" y="186" text-anchor="middle" class="svg-sub">feliratos →</text>
 
-          <!-- Magnet -->
-          <rect x="630" y="112" width="24" height="56" rx="3" fill="var(--diag-power)" stroke="var(--ink)" stroke-width="1.2"/>
-          <rect x="654" y="112" width="24" height="56" rx="3" fill="var(--diag-logic)" stroke="var(--ink)" stroke-width="1.2"/>
-          <text x="642" y="145" text-anchor="middle" class="svg-mono-bold svg-on-accent">S</text>
-          <text x="666" y="145" text-anchor="middle" class="svg-mono-bold svg-on-accent">N</text>
-          <text x="654" y="96" text-anchor="middle" class="svg-mono">Ø6×3 mm</text>
-          <text x="654" y="186" text-anchor="middle" class="svg-sub">Jelöld filccel!</text>
+            <!-- Air gap indicator -->
+            <line x1="558" y1="132" x2="626" y2="132" stroke="var(--diag-safe)" stroke-width="2" stroke-dasharray="4 3" data-hall-gap-line/>
+            <text x="592" y="120" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-safe)" data-hall-gap-lbl>4 mm</text>
 
-          <!-- Result boxes -->
-          <rect x="466" y="218" width="180" height="50" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-          <text x="556" y="238" text-anchor="middle" class="svg-sub">Mágnes nélkül:</text>
-          <text x="556" y="257" text-anchor="middle" class="svg-mono-bold">OUT ≈ 3,3 V (HIGH)</text>
+            <!-- Movable Magnet -->
+            <g data-hall-magnet>
+              <rect x="630" y="104" width="24" height="56" rx="3" fill="var(--diag-power)" stroke="var(--ink)" stroke-width="1.2" data-hall-rect-l/>
+              <rect x="654" y="104" width="24" height="56" rx="3" fill="var(--diag-logic)" stroke="var(--ink)" stroke-width="1.2" data-hall-rect-r/>
+              <text x="642" y="137" text-anchor="middle" class="svg-mono-bold svg-on-accent" data-hall-pole-l>S</text>
+              <text x="666" y="137" text-anchor="middle" class="svg-mono-bold svg-on-accent" data-hall-pole-r>N</text>
+              <text x="654" y="92" text-anchor="middle" class="svg-mono">Ø6×3 mm</text>
+            </g>
 
-          <rect x="660" y="218" width="184" height="50" rx="8" fill="var(--surface)" stroke="var(--diag-safe)" stroke-width="1.6"/>
-          <text x="752" y="238" text-anchor="middle" class="svg-sub">Helyes oldallal elé tartva:</text>
-          <text x="752" y="257" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-safe)">OUT ≈ 0,1 V (AKTÍV!)</text>
-        </svg>
+            <!-- Live Multimeter Readout -->
+            <rect x="462" y="206" width="184" height="66" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+            <text x="554" y="227" text-anchor="middle" class="svg-sub">Multiméter (OUT ↔ GND):</text>
+            <text x="554" y="253" text-anchor="middle" class="svg-mono-bold" style="font-size:13.5px;fill:var(--diag-safe)" data-hall-meter>0,08 V (AKTÍV!)</text>
+
+            <rect x="656" y="206" width="190" height="66" rx="8" fill="var(--surface)" stroke="var(--diag-safe)" stroke-width="1.6" data-hall-status-box/>
+            <text x="751" y="229" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-safe)" data-hall-status-txt>BINGO! Jó oldal (S) ✓</text>
+            <text x="751" y="251" text-anchor="middle" class="svg-sub" data-hall-status-sub>Jelöld meg filccel!</text>
+          </svg>
+
+          <div class="pin-inspector" aria-live="polite">
+            <span class="pin-inspector-tag" data-hall-insp-tag>AKTÍV · 0,08 V</span>
+            <p class="pin-inspector-text" data-hall-insp-desc>Tökéletes! A mágnes déli (S) oldala 8 mm-en belül van a feliratos oldal előtt, ezért az A3144 lehúzza a kimenetet ~0,08 V-ra.</p>
+          </div>
+        </div>
       `;
     }
   },
 
   "anemometer-section": {
     id: "anemometer-section",
+    group: "mechanics",
+    interactive: false,
     title: "DIY 3D nyomtatott anemométer metszeti felépítése (Node A)",
     category: "Mechanika · cad/diy_anemometer.scad",
     caption: "A forgórész esővédő szoknyája labirintusként fedi le a felső 608-2RS csapágyat. A két 6×3 mm-es mágnes alulról csúszik be a szoknyába (180°-ra), és kifelé néző A3144 szenzort kapcsol minden fél fordulatnál.",
@@ -407,13 +453,15 @@ window.ELECTRONICS_DIAGRAMS = {
 
   "coupler-mount": {
     id: "coupler-mount",
+    group: "mechanics",
+    interactive: false,
     title: "Gyorsan oldható motorbölcső, fém-megerősítés és kuplung (Node B)",
     category: "Mechanika · <15 mp kézi visszaállítás",
     caption: "A 10–25 Nm nyomatékot nem műanyag, hanem a 2× rozsdamentes U-bilincs, a 2× 20×3 mm-es laposvas és a kuplung belsejében lévő acél dugókulcs-betét + 5 mm-es R-stift viseli.",
     render() {
       return `
         <svg viewBox="0 0 920 356" class="tech-svg" role="img" aria-label="Gyorsan oldható motorbölcső és tengelykapcsoló oldalnézeti ábra">
-          <!-- Center Umbrella Pole (wider for clean text padding) -->
+          <!-- Center Umbrella Pole -->
           <rect x="34" y="24" width="116" height="248" rx="6" fill="var(--surface-alt)" stroke="var(--ink)" stroke-width="2"/>
           <text x="92" y="62" text-anchor="middle" class="svg-title">Oszlop</text>
           <text x="92" y="80" text-anchor="middle" class="svg-sub">Ø76 mm vagy</text>
@@ -428,17 +476,14 @@ window.ELECTRONICS_DIAGRAMS = {
 
           <!-- Pole Saddle -->
           <rect x="157" y="72" width="54" height="196" rx="6" fill="var(--diag-zone-logic)" stroke="var(--diag-logic)" stroke-width="2"/>
-          <!-- Embedded 20x3mm flat bar -->
           <rect x="188" y="72" width="10" height="196" fill="var(--diag-power)" opacity="0.85"/>
 
-          <!-- Clean bottom-left label (no overlapping vertical lines!) -->
           <text x="148" y="302" text-anchor="middle" class="svg-mono-bold" style="fill:var(--diag-logic)">pole_saddle</text>
           <text x="148" y="319" text-anchor="middle" class="svg-sub">+ 2× 20×3mm laposvas + 2× U-bilincs</text>
           <line x1="184" y1="270" x2="174" y2="288" stroke="var(--diag-logic)" stroke-width="1.2"/>
 
           <!-- Umbrella Crank Shaft protruding -->
           <rect x="150" y="158" width="150" height="24" rx="2" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
-          <!-- Clean external callout for umbrella shaft -->
           <text x="92" y="164" text-anchor="middle" class="svg-mono-bold">Ernyő</text>
           <text x="92" y="180" text-anchor="middle" class="svg-mono-bold">tengely →</text>
 
@@ -503,4 +548,4 @@ window.ELECTRONICS_DIAGRAMS = {
       `;
     }
   }
-};
+});

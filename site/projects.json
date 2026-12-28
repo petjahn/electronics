@@ -28,11 +28,11 @@
           "slug": "overview",
           "title": "Áttekintés és rendszerfelépítés",
           "shortTitle": "Áttekintés",
-          "description": "A rendszer architektúrája, fő funkciók és az első 4 mérés a 3D nyomtatás előtt.",
+          "description": "A rendszer architektúrája, élő szél-szimulátor és az első 4 mérés a 3D nyomtatás előtt.",
           "type": "markdown",
           "file": "napernyo-automatizalas/README.md",
           "readingTime": "4 perc",
-          "featuredDiagrams": []
+          "featuredDiagrams": ["system-simulator"]
         },
         {
           "slug": "assembly",
@@ -42,16 +42,26 @@
           "type": "markdown",
           "file": "napernyo-automatizalas/docs/ASSEMBLY_GUIDE.md",
           "readingTime": "18 perc",
-          "featuredDiagrams": ["hall-polarity", "anemometer-section", "coupler-mount"]
+          "featuredDiagrams": ["pole-assembly-steps", "buck-shunt-guide", "box-layout", "hall-polarity", "anemometer-section"]
         },
         {
           "slug": "diagrams",
-          "title": "Interaktív műszaki ábrák",
-          "shortTitle": "Műszaki ábrák",
-          "description": "Vektoros bekötési rajzok, kattintható ESP32 lábkiosztás, Hall-polaritás és mechanikai metszetábrák.",
+          "title": "Interaktív műszaki ábrák és laborok",
+          "shortTitle": "Interaktív ábrák",
+          "description": "Kipróbálható szimulátorok és kezdőbarát vektoros rajzok: élő szél-szimulátor, 6 lépéses oszlop-összeállítás, kattintható IP65 doboz és ESP32 lábkiosztás, Buck 5V / INA226 sönt labor és Hall mágnes-teszt.",
           "type": "diagrams",
-          "readingTime": "Vizuális nézet",
-          "diagramIds": ["power-chain", "esp32-pinout", "hall-polarity", "anemometer-section", "coupler-mount"]
+          "readingTime": "9 ábra · 7 interaktív",
+          "diagramIds": [
+            "system-simulator",
+            "pole-assembly-steps",
+            "buck-shunt-guide",
+            "hall-polarity",
+            "box-layout",
+            "power-chain",
+            "esp32-pinout",
+            "anemometer-section",
+            "coupler-mount"
+          ]
         },
         {
           "slug": "bom",
@@ -71,7 +81,7 @@
           "type": "markdown",
           "file": "napernyo-automatizalas/docs/WIRING.md",
           "readingTime": "7 perc",
-          "featuredDiagrams": ["power-chain", "esp32-pinout", "hall-polarity"]
+          "featuredDiagrams": ["power-chain", "esp32-pinout", "buck-shunt-guide", "box-layout", "hall-polarity"]
         },
         {
           "slug": "calibration",
@@ -81,7 +91,7 @@
           "type": "markdown",
           "file": "napernyo-automatizalas/docs/CALIBRATION_AND_SAFETY.md",
           "readingTime": "8 perc",
-          "featuredDiagrams": ["anemometer-section"]
+          "featuredDiagrams": ["system-simulator", "anemometer-section"]
         }
       ],
       "cadFiles": [

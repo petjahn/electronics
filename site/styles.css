@@ -1431,3 +1431,197 @@ button {
   border: 1px solid var(--caution-border);
   border-radius: var(--radius-md);
 }
+
+/* ============================================================================
+   Interactive Diagram Controls (Sliders, Steppers, Simulator Buttons, Filters)
+   ============================================================================ */
+.diagram-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 8px;
+}
+
+.step-pills-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.step-pill {
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.step-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.step-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.sim-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.sim-slider-group {
+  flex: 1 1 280px;
+  min-width: 220px;
+}
+
+.sim-slider-group label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.sim-val-badge {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+}
+
+.sim-slider-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  height: 6px;
+}
+
+.sim-scale-marks {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.sim-btn-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.sim-btn {
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.sim-btn:hover {
+  background: var(--border);
+}
+
+.sim-btn:active {
+  transform: scale(0.97);
+}
+
+.sim-btn-open {
+  background: var(--diag-logic);
+  border-color: var(--diag-logic);
+  color: #ffffff;
+}
+.sim-btn-open:hover {
+  background: var(--diag-logic);
+  opacity: 0.9;
+}
+
+.sim-btn-stop {
+  background: var(--diag-power);
+  border-color: var(--diag-power);
+  color: #ffffff;
+}
+.sim-btn-stop:hover {
+  background: var(--diag-power);
+  opacity: 0.9;
+}
+
+.sim-btn-close {
+  background: var(--diag-safe);
+  border-color: var(--diag-safe);
+  color: #ffffff;
+}
+.sim-btn-close:hover {
+  background: var(--diag-safe);
+  opacity: 0.9;
+}
+
+.box-part {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.box-part:focus,
+.pin-item:focus {
+  outline: none;
+}
+
+.box-part:focus-visible,
+.pin-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.box-part:hover rect,
+.box-part:hover circle,
+.box-part.selected rect,
+.box-part.selected circle {
+  stroke-width: 3;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.12));
+}
+
+.pin-inspector-body {
+  min-width: 0;
+}
+
+.diagram-badge-interactive {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
