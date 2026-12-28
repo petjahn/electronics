@@ -128,6 +128,33 @@
         { "name": "Node B – Napernyő vezérlő + Web UI", "path": "napernyo-automatizalas/firmware/umbrella_controller" },
         { "name": "Közös UDP protokoll (protocol.h)", "path": "napernyo-automatizalas/firmware/common/protocol.h" }
       ]
+    },
+    {
+      "id": "dc-hibakereses",
+      "title": "DC Hibakereső Műhely · SaltDome & kisgépek javítása",
+      "shortTitle": "DC Hibakereső Műhely",
+      "subtitle": "Interaktív virtuális multiméter, 6 gyakorló hibaeset és élő diagnosztikai varázsló",
+      "summary": "Tanuld meg interaktívan, hogyan kell kideríteni és megjavítani, ha egy 24V-os SaltDome párologtató — vagy bármilyen 5V–24V DC kisgép — egyáltalán nem kapcsol be. Kattintható NYÁK-szimulátor valódi 2-mérőcsúcsos multiméterrel, sípoló folytonosságmérővel, 6 valós hibaesettel és lépésről lépésre javítási varázslóval.",
+      "status": "Interaktív webalkalmazás",
+      "difficulty": "Lelkes kezdő / DIY",
+      "budget": "0–2 500 Ft alkatrész",
+      "buildTime": "30–60 perc",
+      "heroImage": "./site/assets/dc-hibakereses-hero.jpg",
+      "repoPath": "dc-hibakereses",
+      "standaloneUrl": "./dc-hibakereses/",
+      "tags": ["Multiméter", "SaltDome 24V", "Hibakeresés", "SMD javítás", "Sókorrózió", "DC tápellátás"],
+      "highlights": [
+        { "label": "Fő esettanulmány", "value": "SaltDome 24V · 13W" },
+        { "label": "Szimulátor", "value": "2 mérőcsúcs · 4 mód" },
+        { "label": "Gyakorló esetek", "value": "6 valós hibakép" },
+        { "label": "Hatókör", "value": "5V–24V DC kisgépek" }
+      ],
+      "actions": [
+        { "label": "Interaktív műhely megnyitása →", "href": "./dc-hibakereses/", "primary": true },
+        { "label": "Virtuális multiméter", "href": "./dc-hibakereses/#szimulator", "primary": false },
+        { "label": "Élő hibakereső", "href": "./dc-hibakereses/#varazslo", "primary": false }
+      ],
+      "docs": []
     }
   ]
 }

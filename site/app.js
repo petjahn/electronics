@@ -187,9 +187,30 @@
           )
           .join("");
 
+        const mainHref = p.standaloneUrl ? p.standaloneUrl : `#/project/${p.id}/overview`;
+        const actionsHtml = p.actions
+          ? p.actions
+              .map(
+                (a) => `
+                <a class="btn ${a.primary ? "btn-primary" : "btn-secondary"}" href="${escapeHtml(a.href)}">
+                  ${escapeHtml(a.label)}
+                </a>`
+              )
+              .join("")
+          : `
+                <a class="btn btn-primary" href="#/project/${p.id}/assembly" id="cta-start-tutorial">
+                  Összeszerelés lépésről lépésre →
+                </a>
+                <a class="btn btn-secondary" href="#/project/${p.id}/diagrams" id="cta-view-diagrams">
+                  Műszaki ábrák
+                </a>
+                <a class="btn btn-secondary" href="#/project/${p.id}/overview">
+                  Áttekintés
+                </a>`;
+
         return `
           <article class="project-card" data-project-search="${escapeHtml((p.title + " " + p.subtitle + " " + p.summary + " " + (p.tags || []).join(" ")).toLowerCase())}">
-            <a class="project-card-media" href="#/project/${p.id}/overview" aria-label="${escapeHtml(p.title)} megnyitása">
+            <a class="project-card-media" href="${escapeHtml(mainHref)}" aria-label="${escapeHtml(p.title)} megnyitása">
               <img src="${p.heroImage}" alt="${escapeHtml(p.title)}" loading="eager">
             </a>
             <div class="project-card-body">
@@ -202,20 +223,12 @@
                   <span>·</span>
                   <span>${escapeHtml(p.buildTime)}</span>
                 </div>
-                <h3><a href="#/project/${p.id}/overview" style="color:inherit">${escapeHtml(p.title)}</a></h3>
+                <h3><a href="${escapeHtml(mainHref)}" style="color:inherit">${escapeHtml(p.title)}</a></h3>
                 <p class="project-card-summary">${escapeHtml(p.summary)}</p>
                 <dl class="project-specs">${specsHtml}</dl>
               </div>
               <div class="project-card-actions">
-                <a class="btn btn-primary" href="#/project/${p.id}/assembly" id="cta-start-tutorial">
-                  Összeszerelés lépésről lépésre →
-                </a>
-                <a class="btn btn-secondary" href="#/project/${p.id}/diagrams" id="cta-view-diagrams">
-                  Műszaki ábrák
-                </a>
-                <a class="btn btn-secondary" href="#/project/${p.id}/overview">
-                  Áttekintés
-                </a>
+                ${actionsHtml}
               </div>
             </div>
           </article>

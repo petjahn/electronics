@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="hu" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DC Hibakereső Műhely · SaltDome és kisgépek interaktív javítása – petjahn / electronics</title>
+  <meta name="description" content="Interaktív elektronikai hibakereső műhely: tanuld meg virtuális 2-mérőcsúcsos multiméterrel, 6 gyakorló hibaesettel és élő diagnosztikai varázslóval, hogyan javíts meg egy nem bekapcsoló SaltDome párologtatót és más 5V–24V DC kisgépeket.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a1917'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='%23e07a52' stroke-width='2.2'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23f7f5f0'/%3E%3C/svg%3E">
+
+  <!-- Typography matching petjahn/electronics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Shared base tokens + dedicated workbench styles -->
+  <link rel="stylesheet" href="../site/styles.css">
+  <link rel="stylesheet" href="./styles.css">
+
+  <!-- Prevent theme flash before paint (synced with petjahn/electronics) -->
+  <script>
+    (function () {
+      const saved = localStorage.getItem('electronics_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    })();
+  </script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="../" class="brand" id="brand-home-link">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+          </span>
+          <span class="brand-text">
+            <strong>petjahn</strong><span class="brand-sep">/</span>electronics
+          </span>
+        </a>
+        <nav class="breadcrumbs" aria-label="Útvonal">
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">DC Hibakereső Műhely</span>
+        </nav>
+      </div>
+
+      <nav class="subnav-links" aria-label="Oldalon belüli navigáció">
+        <a href="#szimulator" class="subnav-link">Szimulátor</a>
+        <a href="#varazslo" class="subnav-link">Élő hibakereső</a>
+        <a href="#modszer" class="subnav-link">5 lépéses módszer</a>
+        <a href="#alkatreszek" class="subnav-link">Alkatrész-kisokos</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="header-link" href="../" title="Vissza a projektekhez">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          <span class="hide-sm">Projektek</span>
+        </a>
+        <button id="theme-toggle" class="icon-btn" aria-label="Téma váltása (világos/sötét)" title="Világos / sötét téma">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="repair-main">
+    <!-- Hero -->
+    <section class="repair-hero" aria-labelledby="hero-title">
+      <div class="repair-hero-grid">
+        <div class="repair-hero-copy">
+          <p class="home-kicker">Interaktív hibakeresési labor · SaltDome 24V &amp; DC kisgépek</p>
+          <h1 id="hero-title">Nem kapcsol be? Mérd ki, értsd meg, javítsd meg.</h1>
+          <p class="hero-lead">
+            A 24V-os <strong>SaltDome sóterápiás párologtató</strong> valós felépítésén keresztül sajátíthatod el azt a szisztematikus multiméteres hibakeresést, amellyel szinte bármilyen 5V–24V DC kisgép (diffúzor, LED lámpa, router, töltő) „teljesen halott” hibáját fel tudod deríteni.
+          </p>
+          <div class="hero-actions">
+            <a href="#szimulator" class="btn btn-primary" id="hero-cta-sim">
+              Virtuális műszerpad megnyitása ↓
+            </a>
+            <a href="#varazslo" class="btn btn-secondary" id="hero-cta-wizard">
+              Saját SaltDome élő diagnosztikája
+            </a>
+          </div>
+        </div>
+
+        <aside class="hero-bench-card" aria-label="Műszaki alapadatok és szerszámok">
+          <div class="bench-card-header">
+            <span class="bench-card-label">Esettanulmány · SaltDome (OKA03-015)</span>
+            <span class="bench-voltage-tag">24V DC · 13W · 2,4 MHz</span>
+          </div>
+          <dl class="bench-specs-list">
+            <div>
+              <dt>Tápellátás</dt>
+              <dd>Külső 24V / 0,5A adapter (F893-240050E, középpont +)</dd>
+            </div>
+            <div>
+              <dt>Típushiba #1</dt>
+              <dd>Mini-zárlat / biztosíték vagy adapter halál rossz bedugási sorrendnél</dd>
+            </div>
+            <div>
+              <dt>Típushiba #2</dt>
+              <dd>Sóköd-korrózió a NYÁK-on és a bekapcsológombon</dd>
+            </div>
+            <div>
+              <dt>Szükséges szerszámok</dt>
+              <dd>Digitális multiméter · csavarhúzó · izopropil-alkohol (IPA) + fogkefe · forrasztópáka</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 1: Interactive Simulator & 6 Challenge Cases -->
+    <section id="szimulator" class="section-block" aria-labelledby="sim-heading">
+      <div class="section-header-row">
+        <div>
+          <p class="section-eyebrow">01 · Virtuális műszerpad</p>
+          <h2 id="sim-heading">Multiméter &amp; SaltDome NYÁK szimulátor</h2>
+          <p class="section-subtitle">
+            Próbáld ki kockázat nélkül, hogyan reagál egy 24V-os készülék áramköre jó és hibás állapotban. Kattints a mérőpontokra a piros csúccsal, helyezd át a fekete COM csúcsot bármely két alkatrészláb közé, és kapcsold ki a tápot ellenállás- vagy sípolómérés előtt!
+          </p>
+        </div>
+        <div class="sim-progress-box" id="sim-progress-box" aria-live="polite">
+          <span class="sim-progress-label">Megoldott gyakorló esetek</span>
+          <strong class="sim-progress-value" id="sim-solved-count">0 / 6</strong>
+        </div>
+      </div>
+
+      <!-- Scenario selector strip -->
+      <div class="scenario-toolbar" role="region" aria-label="Hibaforgatókönyv választó">
+        <div class="scenario-tabs" id="scenario-tabs"></div>
+        <div class="scenario-toolbar-right">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-random-case">
+            Véletlen vizsgaeset
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-progress" title="Megoldott esetek törlése">
+            Nullázás
+          </button>
+        </div>
+      </div>
+
+      <!-- Case Brief Strip -->
+      <div class="case-brief-bar" id="case-brief-bar"></div>
+
+      <!-- Workbench 2-column grid -->
+      <div class="workbench-grid">
+        <!-- Left: PCB & Circuit Canvas -->
+        <div class="pcb-panel">
+          <div class="pcb-panel-top">
+            <div class="probe-controls" role="group" aria-label="Mérőcsúcs vezérlés">
+              <button type="button" class="probe-pill active-red" id="btn-select-red" aria-pressed="true">
+                <span class="probe-dot red"></span> Piros (+) elhelyezése
+              </button>
+              <button type="button" class="probe-pill" id="btn-select-black" aria-pressed="false">
+                <span class="probe-dot black"></span> Fekete (COM) áthelyezése
+              </button>
+              <button type="button" class="probe-pill subtle" id="btn-com-gnd" title="Fekete mérőcsúcs visszaállítása GND pontra">
+                COM → GND
+              </button>
+            </div>
+            <div class="pcb-utility-controls">
+              <button type="button" class="util-toggle" id="btn-magnifier" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span>Nagyító (vizuális vizsgálat)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Board Container -->
+          <div class="pcb-stage" id="pcb-stage" aria-label="Interaktív SaltDome áramköri munkapad"></div>
+
+          <!-- Visual Inspection Note (shown when magnifier is active) -->
+          <div class="inspection-banner" id="inspection-banner" hidden></div>
+
+          <!-- Quick Legend / Tip Footer -->
+          <div class="pcb-footer-bar">
+            <span class="pcb-hint">
+              <strong>Tipp:</strong> Kattints egy mérőpontra a kiválasztott csúccsal (vagy <kbd>Shift</kbd> + kattintás = Fekete COM áthelyezése).
+            </span>
+            <span class="pcb-rail-legend">
+              <span><i class="legend-swatch sw-24v"></i>24V főág</span>
+              <span><i class="legend-swatch sw-5v"></i>5V logika</span>
+              <span><i class="legend-swatch sw-gnd"></i>GND test</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Right: Digital Multimeter + Live Readout + Diagnosis -->
+        <aside class="meter-column" aria-label="Virtuális multiméter és diagnózis">
+          <!-- Power & Device Controls -->
+          <div class="bench-switches">
+            <button type="button" class="bench-switch-btn" id="btn-power-toggle" aria-pressed="true">
+              <span class="switch-indicator" id="power-indicator"></span>
+              <span class="switch-copy">
+                <strong id="power-state-label">Táp: BEDUGVA (24V)</strong>
+                <small id="power-state-sub">Kattints a kihúzáshoz (Ω / sípoló előtt!)</small>
+              </span>
+            </button>
+
+            <button type="button" class="bench-switch-btn compact" id="btn-device-sw" aria-pressed="false">
+              <span class="switch-indicator btn-ind" id="sw1-indicator"></span>
+              <span class="switch-copy">
+                <strong id="sw1-state-label">SW1 gomb: Felengedve</strong>
+                <small>Kattints a lenyomva tartáshoz</small>
+              </span>
+            </button>
+          </div>
+
+          <!-- Realistic Digital Multimeter Shell -->
+          <div class="dmm-shell" id="dmm-shell">
+            <div class="dmm-top-bar">
+              <span class="dmm-brand">DMM-240 · AUTO RANGE</span>
+              <button type="button" class="dmm-sound-btn" id="btn-sound-toggle" aria-pressed="true" title="Folytonosság sípoló hang ki/be">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <span id="sound-label">Hang: BE</span>
+              </button>
+            </div>
+
+            <!-- LCD Screen -->
+            <div class="dmm-lcd" id="dmm-lcd" role="status" aria-live="polite">
+              <div class="dmm-lcd-meta">
+                <span class="dmm-mode-tag" id="lcd-mode-tag">DC V</span>
+                <span class="dmm-beep-tag" id="lcd-beep-tag" hidden>))) BEEP</span>
+                <span class="dmm-power-tag" id="lcd-power-tag">PWR ON</span>
+              </div>
+              <div class="dmm-lcd-value-row">
+                <span class="dmm-lcd-value" id="lcd-value">24.10</span>
+                <span class="dmm-lcd-unit" id="lcd-unit">V</span>
+              </div>
+              <div class="dmm-lcd-probes" id="lcd-probes">
+                <span class="lcd-probe-red">+ TP1</span>
+                <span class="lcd-probe-sep">↔</span>
+                <span class="lcd-probe-blk">COM GND</span>
+              </div>
+            </div>
+
+            <!-- Safety Warning Overlay inside meter -->
+            <div class="dmm-warning" id="dmm-warning" hidden>
+              <strong>⚠️ Áram alatt ne mérj ellenállást / sípolót!</strong>
+              <p>Húzd ki a tápot (fent: <em>Táp: BEDUGVA → KIHÚZVA</em>), különben a valóságban hamis értéket mérsz, vagy kárt tehetsz a multiméterben.</p>
+            </div>
+
+            <!-- Mode Selector Buttons -->
+            <div class="dmm-modes" role="radiogroup" aria-label="Multiméter mérési állás">
+              <button type="button" class="dmm-mode-btn active" data-mode="vdc" role="radio" aria-checked="true">
+                <span class="mode-symbol">V⎓</span>
+                <span class="mode-name">DC Feszültség</span>
+              </button>
+              <button type="button" class="dmm-mode-btn" data-mode="cont" role="radio" aria-checked="false">
+                <span class="mode-symbol">)))</span>
+                <span class="mode-name">Sípoló (Folyton.)</span>
+              </button>
+              <button type="button" class="dmm-mode-btn" data-mode="ohm" role="radio" aria-checked="false">
+                <span class="mode-symbol">Ω</span>
+                <span class="mode-name">Ellenállás</span>
+              </button>
+              <button type="button" class="dmm-mode-btn" data-mode="diode" role="radio" aria-checked="false">
+                <span class="mode-symbol">→|-</span>
+                <span class="mode-name">Dióda</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Reading Explanation Card -->
+          <div class="reading-explain-card" id="reading-explain-card">
+            <div class="explain-head">
+              <span class="explain-badge" id="explain-badge">Mérés magyarázata</span>
+            </div>
+            <p id="explain-text">Kattints bármelyik mérőpontra a táblán a méréshez.</p>
+          </div>
+
+          <!-- Diagnosis Panel (visible on Challenge cases) -->
+          <div class="diagnosis-card" id="diagnosis-card" hidden>
+            <div class="diagnosis-head">
+              <h3>Mi a hiba oka?</h3>
+              <button type="button" class="btn-link" id="btn-get-hint">Tipp kérése</button>
+            </div>
+            <p class="diagnosis-prompt">Mérd ki a csomópontokat, majd válaszd ki a valódi hibaforrást:</p>
+            <div class="diagnosis-options" id="diagnosis-options"></div>
+            <div class="diagnosis-hint-box" id="diagnosis-hint-box" hidden></div>
+            <div class="diagnosis-result" id="diagnosis-result" hidden></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Live Step-by-Step Diagnostic Wizard for Real SaltDome -->
+    <section id="varazslo" class="section-block" aria-labelledby="wizard-heading">
+      <div class="section-header-row">
+        <div>
+          <p class="section-eyebrow">02 · Saját készülék javítása</p>
+          <h2 id="wizard-heading">Élő hibakereső varázsló a saját SaltDome-odhoz</h2>
+          <p class="section-subtitle">
+            Tedd a telefonod vagy laptopod a munkapad mellé, és menj végig a valós méréseken bontás nélkül indulva egészen a forrasztópákás javításig. Minden lépésnél pontosan megmondjuk, milyen állásba tekerd a multimétert, és hová érintsd a mérőcsúcsokat.
+          </p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="wizard-restart-btn">
+          Újrakezdés elölről
+        </button>
+      </div>
+
+      <div class="wizard-shell">
+        <nav class="wizard-trail" id="wizard-trail" aria-label="Diagnosztikai előzmények"></nav>
+        <div class="wizard-stage" id="wizard-stage"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Universal 5-Step DC Troubleshooting Methodology -->
+    <section id="modszer" class="section-block" aria-labelledby="method-heading">
+      <div class="section-header-row">
+        <div>
+          <p class="section-eyebrow">03 · Általánosítható tudás</p>
+          <h2 id="method-heading">Az univerzális 5 lépéses „nem kapcsol be” módszertan</h2>
+          <p class="section-subtitle">
+            A SaltDome csak az első gyakorlóterep: szinte minden külső tápos vagy USB-s DC kisgép pontosan ugyanezt a 5 fázisú logikát követi. Ha ezt egyszer megérted, egy router, LED lámpa vagy aromadiffúzor sem fog kifogni rajtad.
+          </p>
+        </div>
+      </div>
+
+      <div class="method-steps-grid" id="method-steps-grid"></div>
+
+      <div class="matrix-card">
+        <div class="matrix-header">
+          <div>
+            <h3>Hogyan alkalmazd más kisgépekre?</h3>
+            <p>Válassz készülékkategóriát, és nézd meg a jellemző feszültségsíneket, típushibákat és biztonsági határokat.</p>
+          </div>
+          <div class="matrix-tabs" id="matrix-tabs" role="tablist" aria-label="Készülékkategória választó"></div>
+        </div>
+        <div class="matrix-body" id="matrix-body"></div>
+      </div>
+
+      <div class="safety-boundary-box" role="note" aria-label="230V AC biztonsági figyelmeztetés">
+        <div class="safety-icon" aria-hidden="true">⚡</div>
+        <div>
+          <h3>A legfontosabb szabály: hol a DIY biztonsági határ?</h3>
+          <p>
+            <strong>5V–24V DC törpefeszültség (külső falitáp után):</strong> teljesen biztonságos tapintani, a belső áramkörön szabadon mérhetsz multiméterrel. <strong>230V AC hálózati oldal (adapter belseje, fali dugvilla, belső tápos mikró/kávéfőző/TV):</strong> életveszélyes áramütés és 325V DC-re feltöltött pufferkondenzátor veszély! Ha a külső 24V-os tápadapter halott, <strong>ne feszegesd szét a hegesztett műanyag házát</strong> — egy új 24V / 1A adapter 2–3 ezer Ft, és sokkal biztonságosabb csere.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Component & Measurement Cheat Sheet Cards -->
+    <section id="alkatreszek" class="section-block" aria-labelledby="comp-heading">
+      <div class="section-header-row">
+        <div>
+          <p class="section-eyebrow">04 · Műhely-kisokos</p>
+          <h2 id="comp-heading">Alkatrész- és mérési puska</h2>
+          <p class="section-subtitle">
+            Melyik alkatrész mire való a NYÁK-on, milyen multiméter-állásban mérd, mit mutat jónál és hibásnál, és hogyan javítsd ki?
+          </p>
+        </div>
+        <div class="comp-filters" id="comp-filters" role="group" aria-label="Alkatrész szűrő"></div>
+      </div>
+
+      <div class="comp-grid" id="comp-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>petjahn / electronics</strong> · DC Hibakereső Műhely (SaltDome &amp; kisgépek)</p>
+      <p class="footer-meta">
+        <a href="../">← Vissza az összes projekthez</a> · GitHub Pages
+      </p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="./simulator.js"></script>
+  <script src="./wizard.js"></script>
+  <script src="./reference.js"></script>
+  <script>
+    // Sync theme toggle & reading progress bar with petjahn/electronics
+    (function () {
+      const themeBtn = document.getElementById('theme-toggle');
+      const progressBar = document.getElementById('reading-progress');
+
+      themeBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('electronics_theme', next);
+      });
+
+      window.addEventListener('scroll', () => {
+        const st = window.scrollY;
+        const dh = document.documentElement.scrollHeight - window.innerHeight;
+        progressBar.style.width = (dh > 0 ? Math.min(100, Math.max(0, (st / dh) * 100)) : 0) + '%';
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>

@@ -12,3 +12,4 @@ A projektek, tutorialok és interaktív műszaki ábrák böngészőben is megte
 ## Projektek
 
 - [Napernyő automatizálás (6×6 m)](./napernyo-automatizalas/README.md) – ESP32 alapú, szélérzékelős, naplementekor automatikusan záródó, 3D nyomtatott + DIY fém megerősítésű motoros napernyő-vezérlés.
+- [DC Hibakereső Műhely (SaltDome & kisgépek)](./dc-hibakereses/index.html) – Interaktív oktató- és hibakereső webalkalmazás virtuális 2-mérőcsúcsos multiméterrel, 6 gyakorló hibaesettel és lépésről lépésre diagnosztikai varázslóval.
