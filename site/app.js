@@ -751,7 +751,7 @@
           ? `
             <section class="inline-diagrams-section" id="kapcsolodo-abrak">
               <h2>Kapcsolódó műszaki ábrák</h2>
-              <p>A fejezethez tartozó vektoros ábrák (minden ábra egyben a <a href="#/project/${project.id}/diagrams">Műszaki ábrák</a> oldalon is elérhető).</p>
+              <p>A fejezethez tartozó vektoros ábrák (minden ábra egyben a <a href="#/project/${project.id}/diagrams">Interaktív ábrák</a> oldalon is elérhető).</p>
               <div class="diagrams-stack">
                 ${featuredIds.map((id) => renderDiagramCard(id)).join("")}
               </div>
@@ -766,8 +766,18 @@
 
       const proseEl = mountEl.querySelector(".prose");
       const tocItems = await enhanceProse(proseEl, project, docItem);
+
+      // Szövegközi interaktív ábrák beillesztése pontosan a releváns fejezetekbe
+      const inlineSpecs = docItem.inlineDiagrams || [];
+      let injectedCount = 0;
+      if (inlineSpecs.length > 0) {
+        injectedCount = injectInlineDiagrams(proseEl, inlineSpecs);
+      }
+
       if (featuredIds.length > 0) {
         tocItems.push({ id: "kapcsolodo-abrak", text: "Kapcsolódó műszaki ábrák", level: 2 });
+      }
+      if (featuredIds.length > 0 || injectedCount > 0) {
         wireInteractiveDiagrams(mountEl);
       }
 
@@ -784,6 +794,55 @@
         </div>
       `;
     }
+  }
+
+  function injectInlineDiagrams(proseEl, inlineSpecs) {
+    let count = 0;
+    const headingLevel = (el) => {
+      if (!el || !el.tagName) return 99;
+      const m = el.tagName.match(/^H([1-6])$/);
+      return m ? Number(m[1]) : 99;
+    };
+
+    for (const spec of inlineSpecs) {
+      const cardHtml = renderDiagramCard(spec.diagramId);
+      if (!cardHtml) continue;
+
+      const heading = proseEl.querySelector(`#${CSS.escape(spec.section)}`);
+      if (!heading) continue;
+
+      const slot = document.createElement("div");
+      slot.className = "inline-diagram-slot";
+      slot.innerHTML = cardHtml;
+
+      const hLvl = headingLevel(heading);
+      if (spec.position === "after-intro") {
+        // Beillesztés a fejezetcím + bevezető bekezdés(ek) után, az első alfejezet (H3/H2/HR) elé
+        let cursor = heading.nextElementSibling;
+        while (cursor && headingLevel(cursor) > hLvl + 1 && cursor.tagName !== "HR" && !cursor.classList.contains("inline-diagram-slot")) {
+          cursor = cursor.nextElementSibling;
+        }
+        // Ha már van beillesztett ábra a bevezető végén, az után tegyük
+        while (cursor && cursor.classList.contains("inline-diagram-slot")) {
+          cursor = cursor.nextElementSibling;
+        }
+        if (cursor) proseEl.insertBefore(slot, cursor);
+        else proseEl.appendChild(slot);
+      } else {
+        // Alapértelmezett ("end"): a szakasz végére, a következő azonos vagy magasabb szintű címsor (vagy az előtte lévő HR) elé
+        let cursor = heading.nextElementSibling;
+        while (cursor && headingLevel(cursor) > hLvl) {
+          if (cursor.tagName === "HR" && cursor.nextElementSibling && headingLevel(cursor.nextElementSibling) <= hLvl) {
+            break;
+          }
+          cursor = cursor.nextElementSibling;
+        }
+        if (cursor) proseEl.insertBefore(slot, cursor);
+        else proseEl.appendChild(slot);
+      }
+      count++;
+    }
+    return count;
   }
 
   function renderToc(tocEl, items, projectId, docSlug) {

@@ -771,8 +771,21 @@ button {
 
 /* Markdown Prose Styling */
 .prose {
-  max-width: 76ch;
+  max-width: none;
   color: var(--ink);
+}
+
+.prose > :not(.inline-diagram-slot):not(.table-wrap):not(.mermaid-card):not(.diagrams-stack) {
+  max-width: 76ch;
+}
+
+.inline-diagram-slot {
+  margin: 26px 0 32px;
+}
+
+.inline-diagram-slot .diagram-card-head h3 {
+  margin: 0;
+  font-size: 16px;
 }
 
 .prose h1 {

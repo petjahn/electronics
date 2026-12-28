@@ -32,17 +32,29 @@
           "type": "markdown",
           "file": "napernyo-automatizalas/README.md",
           "readingTime": "4 perc",
-          "featuredDiagrams": ["system-simulator"]
+          "inlineDiagrams": [
+            { "section": "rendszer-attekintes", "position": "end", "diagramId": "system-simulator" }
+          ]
         },
         {
           "slug": "assembly",
           "title": "Összeszerelési útmutató lépésről lépésre",
           "shortTitle": "Összeszerelés (Tutorial)",
-          "description": "Kezdőknek is követhető, 7 fázisú építési útmutató az egyes részegységektől a kész rendszerig.",
+          "description": "Kezdőknek is követhető, 7 fázisú építési útmutató beágyazott interaktív ábrákkal pontosan az adott lépéseknél.",
           "type": "markdown",
           "file": "napernyo-automatizalas/docs/ASSEMBLY_GUIDE.md",
           "readingTime": "18 perc",
-          "featuredDiagrams": ["pole-assembly-steps", "buck-shunt-guide", "box-layout", "hall-polarity", "anemometer-section"]
+          "inlineDiagrams": [
+            { "section": "az-epites-nagy-kepe-6-fazis", "position": "end", "diagramId": "system-simulator" },
+            { "section": "21-a3144-hall-szenzor-es-a-magnes-polaritasa-kritikus", "position": "end", "diagramId": "hall-polarity" },
+            { "section": "24-az-ina226-arammero-sont-elokeszitese-fontos", "position": "end", "diagramId": "buck-shunt-guide" },
+            { "section": "31-diy-3d-anemometer-mechanika-osszerakasa", "position": "end", "diagramId": "anemometer-section" },
+            { "section": "42-a-modulok-felszerelese-a-belso-szerelolapra-electronicstray", "position": "end", "diagramId": "box-layout" },
+            { "section": "43-a-24-v-os-nagyaramu-tapag-bekotese-esp32-meg-nincs-bekotve", "position": "end", "diagramId": "power-chain" },
+            { "section": "44-az-5-v-33-v-logikai-ag-gombok-es-szenzorok-bekotese", "position": "end", "diagramId": "esp32-pinout" },
+            { "section": "53-oszlopnyereg-es-motorbolcso-elokeszitese-polesaddle-motorcradle-rainhood", "position": "end", "diagramId": "coupler-mount" },
+            { "section": "6-fazis-a-nagy-egesz-osszeallitasa-felszereles-a-napernyore-es-hazfalra", "position": "after-intro", "diagramId": "pole-assembly-steps" }
+          ]
         },
         {
           "slug": "diagrams",
@@ -71,7 +83,7 @@
           "type": "markdown",
           "file": "napernyo-automatizalas/docs/BOM.md",
           "readingTime": "6 perc",
-          "featuredDiagrams": []
+          "inlineDiagrams": []
         },
         {
           "slug": "wiring",
@@ -81,7 +93,13 @@
           "type": "markdown",
           "file": "napernyo-automatizalas/docs/WIRING.md",
           "readingTime": "7 perc",
-          "featuredDiagrams": ["power-chain", "esp32-pinout", "buck-shunt-guide", "box-layout", "hall-polarity"]
+          "inlineDiagrams": [
+            { "section": "11-tapellatasi-lanc-es-vedelem-kritikus", "position": "end", "diagramId": "power-chain" },
+            { "section": "11-tapellatasi-lanc-es-vedelem-kritikus", "position": "end", "diagramId": "buck-shunt-guide" },
+            { "section": "12-esp32-gpio-labkiosztas-node-b", "position": "end", "diagramId": "esp32-pinout" },
+            { "section": "12-esp32-gpio-labkiosztas-node-b", "position": "end", "diagramId": "hall-polarity" },
+            { "section": "13-teli-bontocsatlakozok-ip67-sp16-gx16", "position": "end", "diagramId": "box-layout" }
+          ]
         },
         {
           "slug": "calibration",
@@ -91,7 +109,10 @@
           "type": "markdown",
           "file": "napernyo-automatizalas/docs/CALIBRATION_AND_SAFETY.md",
           "readingTime": "8 perc",
-          "featuredDiagrams": ["system-simulator", "anemometer-section"]
+          "inlineDiagrams": [
+            { "section": "4-diy-3d-nyomtatott-anemometer-kalibralasa", "position": "end", "diagramId": "anemometer-section" },
+            { "section": "5-ajanlott-szelvedelmi-alapertekek-66-m-hez", "position": "end", "diagramId": "system-simulator" }
+          ]
         }
       ],
       "cadFiles": [
